@@ -17,6 +17,11 @@ def write_maven_settings(destination):
     for node in profile.iter():
         node.tag = node.tag.split("}")[-1]
     settings = ET.Element("settings")
+    # BuildTools' assembly plugin also resolves POMs using only the built-in Central repository.
+    mirror = ET.SubElement(ET.SubElement(settings, "mirrors"), "mirror")
+    ET.SubElement(mirror, "id").text = profile.find("repositories/repository/id").text
+    ET.SubElement(mirror, "mirrorOf").text = "central"
+    ET.SubElement(mirror, "url").text = profile.find("properties/central.mirror.url").text
     ET.SubElement(settings, "profiles").append(profile)
     ET.ElementTree(settings).write(destination, encoding="utf-8", xml_declaration=True)
 
