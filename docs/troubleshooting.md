@@ -16,6 +16,19 @@ For `/spawn <name>`, use `/telehop spawn list` to check the owner and access pol
 
 Check that the Bukkit backend and Velocity proxy JARs are from the same TeleHop release. Each backend needs a unique `server-name`, matching the name registered on every proxy. Check `servers.backends` on each proxy and the shared database connection. For cross-proxy player lookups, also check `proxy.id`, Redis connectivity and the channel prefix. [Multi-proxy setup and partial upgrades](multi-proxy.md)
 
+## Players respawn at the wrong location on the hub
+
+On 4.1.1 and later, a lobby plugin can handle deaths while players keep using TeleHop’s spawn command. Edit the existing `features` section in `plugins/TeleHop/config/<profile>/features.yml`:
+
+```yaml
+features:
+  spawn: true
+  hub-respawn: false
+  random-respawn: false
+```
+
+Keep the other feature settings in that file. Run `/telehop config validate`, then `/telehop reload config`. Use the configured spawn command to check its destination, then test a death with the same player to confirm that the lobby plugin selects the respawn location. Changing these switches preserves your saved spawn, command aliases and player data.
+
 ## A player cannot set or use a warp
 
 - `/setwarp` requires `telehop.admin.warps.set` and `/delwarp` requires `telehop.admin.warps.delete`.

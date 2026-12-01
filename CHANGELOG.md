@@ -12,6 +12,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Disabling `features.spawn` now leaves the configured hub's respawn location to the server or its lobby plugin. This prevents TeleHop from sending players to its saved hub spawn after death when spawn travel is disabled.
 - To keep a custom spawn command while another plugin handles deaths, leave `features.spawn: true` and set `features.hub-respawn: false` in the active profile's `features.yml`. Apply the change with `/telehop reload config`. The new switch defaults to true to preserve existing hub behaviour. On standalone and non-hub backends, also disable `features.random-respawn` if another plugin handles all deaths.
 
+### Upgrade
+
+- Install matching backend and proxy files. With automatic migration enabled, the backend adds the new switch to the active profile on startup and preserves existing settings. Saved spawn locations and player homes use the existing database and storage files.
+
 ## [4.1.0] - 2026-11-28
 
 ### Added

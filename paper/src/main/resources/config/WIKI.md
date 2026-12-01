@@ -52,6 +52,10 @@ You can also edit the `destinations` mapping in `spawns.yml` and run `/telehop r
 
 To enable `/hub`, set both `features.hub` and `features.spawn` to `true` in the active `features.yml`, set `hub-server` in `general.yml`, then restart. Players need `telehop.hub`. To change the command name, also enable `commands.custom-names.enabled` in the root and edit [commands/hub.yml](../commands/hub.yml).
 
+### Let a lobby plugin handle deaths
+
+In the active profile’s `features.yml`, keep `features.spawn: true` for normal and custom spawn commands. Set `features.hub-respawn: false` to leave the respawn location to the server or lobby plugin. If it handles all deaths, set `features.random-respawn: false` on that backend as well. Run `/telehop config validate` and `/telehop reload config`.
+
 ## Command names and random teleportation
 
 The twelve groups are `admin.yml`, `back.yml`, `homes.yml`, `hub.yml`, `lastlocation.yml`, `playerinfo.yml`, `player-warps.yml`, `rtp.yml`, `spawn.yml`, `teleport.yml`, `tpa.yml` and `warps.yml`. They all live in `commands/`.
