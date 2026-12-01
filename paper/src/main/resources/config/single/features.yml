@@ -19,6 +19,11 @@ features:
   # /spawn and /spawn <name> - enable spawn travel
   spawn: true
 
+  # Use TeleHop's saved spawn when a player respawns on the configured hub.
+  # Disable to let a lobby plugin choose the location while keeping /spawn.
+  # Random respawn on standalone and non-hub servers has its own switch below.
+  hub-respawn: true
+
   # /rtp - random teleport with region/dimension picker
   rtp: true
 

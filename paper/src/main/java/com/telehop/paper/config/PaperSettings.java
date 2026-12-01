@@ -106,6 +106,7 @@ public record PaperSettings(
         Map<String, Boolean> features = new LinkedHashMap<>();
         features.put("hub", featuresFile.getBoolean("features.hub", false));
         features.put("spawn", featuresFile.getBoolean("features.spawn", true));
+        features.put("hub-respawn", featuresFile.getBoolean("features.hub-respawn", true));
         features.put("rtp", featuresFile.getBoolean("features.rtp", true));
         features.put("tpa", featuresFile.getBoolean("features.tpa", true));
         features.put("warps", featuresFile.getBoolean("features.warps", true));
@@ -196,6 +197,7 @@ public record PaperSettings(
         Map<String, Boolean> features = new LinkedHashMap<>();
         features.put("hub", cfg.getBoolean("features.hub", false));
         features.put("spawn", cfg.getBoolean("features.spawn", true));
+        features.put("hub-respawn", cfg.getBoolean("features.hub-respawn", true));
         features.put("rtp", cfg.getBoolean("features.rtp", true));
         features.put("tpa", cfg.getBoolean("features.tpa", true));
         features.put("warps", cfg.getBoolean("features.warps", true));

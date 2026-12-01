@@ -55,6 +55,7 @@ public final class PaperProfiles {
                 var selected = DeploymentConfig.read(data);
                 Path profile = selected.profileDirectory(data);
                 needsRepair = files(selected.mode()).stream().anyMatch(name -> !Files.isRegularFile(profile.resolve(name)))
+                        || !yaml(profile.resolve("features.yml")).contains("features.hub-respawn")
                         || CommandNames.incomplete(data)
                         || LanguageFiles.incomplete(plugin, data)
                         || !Files.isRegularFile(data.resolve("config/database.yml")) || ConfigMigrator.needsGuideUpdate(data)

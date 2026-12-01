@@ -67,7 +67,9 @@ public class PaperPlayerListener implements Listener {
     public void onRespawn(PlayerRespawnEvent event) {
         TeleportService tp = plugin.services().teleportService();
         tp.clearPending(event.getPlayer().getUniqueId());
-        if (plugin.settings().serverName().equalsIgnoreCase(plugin.settings().hubServer())) {
+        var settings = plugin.settings();
+        if (settings.isFeatureEnabled("spawn") && settings.isFeatureEnabled("hub-respawn")
+                && settings.serverName().equalsIgnoreCase(settings.hubServer())) {
             event.setRespawnLocation(tp.getSpawnLocation());
         }
     }

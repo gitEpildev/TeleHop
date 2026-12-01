@@ -56,6 +56,31 @@ class PaperProfilesTest {
         }
     }
 
+    @Test void upgradeAddsTheHubRespawnSwitchAndKeepsTheOperatorsChoiceOnRestart() throws Exception {
+        var plugin = plugin();
+        var settings = mock(PaperSettings.class);
+        when(settings.language()).thenReturn("en");
+        when(plugin.getServer()).thenReturn(mock(org.bukkit.Server.class));
+        when(plugin.getLogger()).thenReturn(java.util.logging.Logger.getAnonymousLogger());
+        try (var loader = mockStatic(PaperSettings.class)) {
+            loader.when(() -> PaperSettings.load(any(Path.class), any(DeploymentConfig.class))).thenReturn(settings);
+            Path features = PaperProfiles.initialise(plugin).profileDirectory(dir).resolve("features.yml");
+            var old = PaperProfiles.yaml(features);
+            old.set("features.hub-respawn", null);
+            old.set("features.spawn", false);
+            old.save(features.toFile());
+
+            PaperProfiles.initialise(plugin);
+            var upgraded = PaperProfiles.yaml(features);
+            assertEquals(Boolean.TRUE, upgraded.get("features.hub-respawn"));
+            assertEquals(Boolean.FALSE, upgraded.get("features.spawn"));
+            upgraded.set("features.hub-respawn", false);
+            upgraded.save(features.toFile());
+            PaperProfiles.initialise(plugin);
+            assertEquals(Boolean.FALSE, PaperProfiles.yaml(features).get("features.hub-respawn"));
+        }
+    }
+
     @Test void startupRepairsMissingCommandsOnlyWhenAutomaticMigrationIsEnabled() throws Exception {
         var plugin = plugin();
         var settings = mock(PaperSettings.class);
