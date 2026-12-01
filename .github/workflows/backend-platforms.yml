@@ -70,7 +70,8 @@ jobs:
           export MAVEN_ARGS="--settings $RUNNER_TEMP/buildtools-settings.xml"
           mkdir tools
           cd tools
-          curl -fsSL --retry 3 https://hub.spigotmc.org/jenkins/job/BuildTools/201/artifact/target/BuildTools.jar -o BuildTools.jar
+          curl -fsSL --retry 3 --retry-all-errors --connect-timeout 15 --max-time 120 \
+            https://hub.spigotmc.org/jenkins/job/BuildTools/201/artifact/target/BuildTools.jar -o BuildTools.jar
           echo "81ed06f5ce5fb705b558bf9b3cc2c5c53cdd9742406c5338c452faa13a1e1c24  BuildTools.jar" | sha256sum -c -
           java -jar BuildTools.jar --rev "$REVISION" --compile craftbukkit,spigot --nogui
           python3 ../.github/tests/platforms/builds.py --verify . "$GAME"
@@ -78,7 +79,8 @@ jobs:
         if: matrix.distribution == 'Purpur'
         run: |
           mkdir tools
-          curl -fsSL --retry 3 https://api.purpurmc.org/v2/purpur/1.21.11/2568/download -o tools/purpur-1.21.11.jar
+          curl -fsSL --retry 3 --retry-all-errors --connect-timeout 15 --max-time 120 \
+            https://api.purpurmc.org/v2/purpur/1.21.11/2568/download -o tools/purpur-1.21.11.jar
           echo "ee199511bf0a970ee8459fe3a351703fec37293f00bc2de1c5cb746c7e4acc34  tools/purpur-1.21.11.jar" | sha256sum -c -
       - name: Exercise the packaged plugin on each distribution
         env:
