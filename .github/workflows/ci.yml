@@ -113,6 +113,8 @@ jobs:
           cache: maven
       - name: Clean build and test every module
         run: mvn -B -ntp clean verify
+      - name: Record MySQL and MariaDB spawn regression coverage
+        run: python3 scripts/test-spawn-coverage.py
       - name: Verify and bundle runtime test artifacts
         id: bundle
         env:
@@ -149,7 +151,7 @@ jobs:
         with:
           name: jacoco-report
           path: '*/target/site/jacoco/'
-          if-no-files-found: ignore
+          if-no-files-found: error
 
       - name: Post Coverage Comment
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
