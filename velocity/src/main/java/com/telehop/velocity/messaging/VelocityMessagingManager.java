@@ -85,7 +85,8 @@ public class VelocityMessagingManager {
         NetworkPacket packet = PacketCodec.decode(event.getData());
         if (packet == null || !TravelFields.valid(packet, true) || !connection.getServerInfo().getName().equalsIgnoreCase(packet.getOriginServer())) return;
         boolean probe = packet.getType() == PacketType.PING && (packet.supportsSpawns() || packet.supportsVariants());
-        if ((probe || packet.getType() == PacketType.NAMED_SPAWN_TRANSFER || packet.getType() == PacketType.VARIANT_TRANSFER)
+        boolean rescue = packet.getType() == PacketType.VOID_RESCUE_TRANSFER || packet.getType() == PacketType.VOID_RESCUE_CANCEL;
+        if ((rescue || probe || packet.getType() == PacketType.NAMED_SPAWN_TRANSFER || packet.getType() == PacketType.VARIANT_TRANSFER)
                 && (!current(connection) || !"velocity".equalsIgnoreCase(packet.getTargetServer())
                 || !connection.getPlayer().getUniqueId().toString().equals(packet.get("uuid")))) return;
         if (packet.isResponse() && !current(connection)) return;

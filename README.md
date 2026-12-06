@@ -4,7 +4,7 @@ TeleHop is a cross-server teleportation suite for Paper and Velocity Minecraft n
 
 Name destinations in `spawns.yml` so members can visit them with `/spawn <name>`. A backend can have a different default for each loaded world, including Multiverse worlds. With the supplied configuration, bare `/spawn` still follows the existing regional or network hub route. Staff can delegate destination management and individual teleport actions through LuckPerms. [Spawn setup and examples](docs/spawns.md)
 
-The backend detects its platform at startup. Choose a deployment profile for your network, then configure spawn routes and the regions and dimensions players see in `/rtp`. [Platform matrix](docs/platforms.md) · [Configuration](docs/configuration.md) · [RTP menus](docs/rtp.md) · [Upgrade guide](docs/migration.md)
+The backend detects its platform at startup. Choose a deployment profile for your network, then configure spawn routes and the regions and dimensions players see in `/rtp`. The region picker centres the available choices in YAML order. [Platform matrix](docs/platforms.md) · [Configuration](docs/configuration.md) · [RTP menus](docs/rtp.md) · [Upgrade guide](docs/migration.md)
 
 [Installation](#installation) · [Commands](#commands) · [Permissions](#permissions) · [Upgrade guide](LEGACY.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Licence](LICENSE)
 
@@ -26,6 +26,12 @@ The backend selects its Bukkit or native Paper operations and Minecraft adapter 
 2. Select `SINGLE`, `MULTI` or `CUSTOM` in each instance's `config.yml`. Put the shared database settings in `config/database.yml`. The proxy also has a shared `config/redis.yml`.
 3. In each backend's active `general.yml`, set its own `server-name` and `hub-server`. On Velocity, copy the registered names into the active `servers.yml`. Multi-proxy networks also need a unique proxy ID and a shared Redis channel.
 4. Restart the proxies, then the backends. Join as a member and try `/spawn`, `/home` and the region and dimension menus in `/rtp`. Existing installations can follow the version-specific upgrade checks. [Setup](docs/setup.md) · [Multi-proxy configuration](docs/multi-proxy.md) · [Upgrading](LEGACY.md)
+
+## Hub arrivals and void rescue
+
+Set the hub's default by standing at the landing point on the configured hub and running `/telehop spawn setdefault`. In its active `features.yml`, enable `features.hub-spawn` to place ordinary arrivals there. Explicit TeleHop trips can then land at their requested destination. The existing `features.hub-respawn` switch controls death separately.
+
+To rescue players from the void, enable `features.void-rescue` on the source backend, list the eligible worlds under `void-rescue.worlds` in its active `respawn.yml` and grant `telehop.void.rescue`. The first void damage sends the player to the configured hub's saved default. [Configuration and LuckPerms example](docs/spawns.md#rescue-players-from-the-void)
 
 ## Commands
 
@@ -150,6 +156,15 @@ Granted to everyone by default.
 | `telehop.lastlocation` | Return to your saved logout location. |
 | `telehop.hub` | Use the global hub command when `features.hub` is enabled on this backend. |
 | `telehop.spawn.named` | Choose a named spawn with `/spawn <name>`. Requires `telehop.spawn` and destination access. |
+
+### Void rescue permissions
+
+Grant these on the backend where the player falls. Both default to false, including for operators.
+
+| Permission | Purpose |
+|---|---|
+| `telehop.void.rescue` | Allow automatic void rescue in configured worlds. Off by default. |
+| `telehop.void.override` | With the rescue permission, keep inventory on void death in a configured world. Off by default. |
 
 ### Operator permissions
 

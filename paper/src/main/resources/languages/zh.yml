@@ -65,6 +65,9 @@ pwarp-player-not-found: "<red>玩家 <gold><player></gold> 未找到。"
 spawn-sent: "<aqua>正在传送到出生点..."
 
 # ── 随机传送 ────────────────────────────────────────────────────────────
+rtp-dimension-overworld: "主世界"
+rtp-dimension-nether: "下界"
+rtp-dimension-end: "末地"
 rtp-opening: "<aqua>请选择一个区域和维度。"
 rtp-searching: "<gold>正在寻找安全的位置..."
 rtp-teleporting: "<green>正在传送..."
@@ -272,3 +275,5 @@ command-line: "<gold><id></gold> <gray>|</gray> <aqua><names></aqua>"
 messages-reloaded: "<green>已重新加载语言文件。</green>"
 help-travel-commands: "<gray>  <aqua>/telehop commands list|validate, /telehop reload config|commands|messages</aqua> <dark_gray>- 查看已注册的命令及其规则"
 help-config-tools: "<gray>  <aqua>/telehop config validate, /telehop platform info, /telehop migration status, /telehop diagnostics</aqua> <dark_gray>- 检查配置、平台和迁移状态"
+
+void-rescue-failed: "<red>虚空救援无法到达已保存的出生点。</red>"

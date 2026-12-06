@@ -190,3 +190,13 @@ The source resolves the configured variant, tests its permissions and probes Vel
 The proxy can report a failed arrival after the player has already changed backend. Missing variants, unavailable worlds or permissions and stale connections result in a failed placement. The proxy never transmits executable commands or a permission grant. Install matching definitions on the participating backends.
 
 The decoder bounds envelopes at 32,766 UTF-8 bytes and 64 payload keys. Requests have a limited lifetime and replay cache. Pending responses must reverse the request's endpoints. Player-bound transfers also match the live connection. Redis-forwarded operations use the same payload validation and replay window. A directly authenticated backend disables the proxy channel. When deploying a proxy, restrict backend connections to the proxy hosts. [Velocity network security](https://docs.papermc.io/velocity/security/)
+
+## Void rescue in 4.2.0
+
+| Packet | Direction | Action |
+|---|---|---|
+| `VOID_RESCUE_TRANSFER` | Source backend to the player's proxy | Carries `uuid`, `targetServer`, `fallId`, `startedAt` (Unix milliseconds) and optional localised `errorText`. The proxy acknowledges acceptance on the source connection before attempting the switch. |
+| `VOID_RESCUE_CANCEL` | Source backend to the same proxy | Invalidates the matching fall when the source observes landing, a world change or death. An ordinary server switch also triggers a backend quit and must allow the expected arrival. |
+| `VOID_RESCUE_ARRIVAL` | Proxy to the player's new backend connection | Carries the transfer fields. The configured hub resolves its own saved spawn, places the live player and returns the placement result. |
+
+The receiving connection must belong to the travelling player. The proxy checks the destination connection again before delivery. The request expires five seconds after the source first saw void damage. Keep participating hosts' clocks synchronised. Each proxy handles its own connected players and needs the global hub registered. Rescue packets do not use Redis. Upgrade all participating instances before enabling this feature.

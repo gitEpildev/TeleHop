@@ -1,3 +1,7 @@
 # Regional hub routes for MULTI, or CUSTOM with multi-proxy enabled in general.yml.
 # Use your own region keys and exact backend names from Velocity.
-regions: {}
+# These starter routes refer to Velocity backends named eu and usa. Edit them to match your network.
+# Add another entry for each location, in menu order. Set enabled to false to leave one out.
+regions:
+  eu: {enabled: true, hub: eu, servers: [eu]}
+  usa: {enabled: true, hub: usa, servers: [usa]}

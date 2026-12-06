@@ -34,7 +34,7 @@ The backend selects its Minecraft and platform adapters automatically. Stop the 
 | `config/<profile>/teleport.yml` | Countdown, sound and particle effects |
 | `config/<profile>/tpa.yml` | Request timeout, cooldown, delay and movement cancellation |
 | `config/<profile>/rtp.yml` | Random teleport menus, regions, dimensions, radii and delays |
-| `config/<profile>/respawn.yml` | Random death respawn, excluded worlds, beds and anchors |
+| `config/<profile>/respawn.yml` | Random death respawn, beds, anchors and the worlds eligible for void rescue |
 | `config/<profile>/home.yml` | Home limits, inventory materials, colours and blocked servers |
 | `messaging.yml` and `regions.yml` under `config/multi/` or `config/custom/` | Proxy transport, timeouts and regional membership. In `SINGLE`, both sections are in `config/single/general.yml`. |
 | `commands/` | One file per command group for primary labels, aliases and supported additional commands |
@@ -60,13 +60,23 @@ To enable `/hub`, set both `features.hub` and `features.spawn` to `true` in the 
 
 In the active profile’s `features.yml`, keep `features.spawn: true` for normal and custom spawn commands. Set `features.hub-respawn: false` to leave the respawn location to the server or lobby plugin. If it handles all deaths, set `features.random-respawn: false` on that backend as well. Run `/telehop config validate` and `/telehop reload config`.
 
+## Hub joins and void rescue
+
+Stand at a safe landing point on the configured hub and run `/telehop spawn setdefault`. The hub owns that point in `storage.yml`. On a standalone backend, set `hub-server` to its own `server-name`.
+
+- For ordinary joins on the hub, enable `features.hub-spawn` in the active `features.yml`. Disable any other lobby plugin's join teleport. TeleHop completes explicit player or coordinate travel after applying the join default.
+- For void rescue, set `features.void-rescue: true` on the source backend. In its active `respawn.yml`, set `void-rescue.worlds` to a list such as `[lobby]`. Enter your actual loaded world names or namespaced keys. An empty list selects no worlds.
+- Grant `telehop.void.rescue` to the groups allowed to return to the configured hub on first void damage. Also grant `telehop.void.override` if they should keep their inventory, armour and off hand on a void death in those worlds. Experience follows the ordinary death rules.
+
+Both feature switches and both permission grants default to false. Death respawn has its own switch. Run `/telehop config validate` and `/telehop reload config` on each edited backend.
+
 ## Command names and random teleportation
 
 The twelve groups are `admin.yml`, `back.yml`, `homes.yml`, `hub.yml`, `lastlocation.yml`, `playerinfo.yml`, `player-warps.yml`, `rtp.yml`, `spawn.yml`, `teleport.yml`, `tpa.yml` and `warps.yml`. They all live in `commands/`.
 
 For an additional travel command, enable `commands.additional-commands.enabled` in the root and `additional-commands.enabled` in the relevant group. Use a stable command ID and give it the label and aliases players should type. Command permissions use the ID. [Spawn command settings](../commands/spawn.yml) · [RTP command settings](../commands/rtp.yml)
 
-Define RTP destinations in the active `rtp.yml`. Empty dimension mappings discover loaded worlds, including Multiverse worlds. A direct command can reference your own configured region, dimension or world. For a command that sends a player to another backend, configure the same ID and matching rules at both ends. Use the active profile's `general.yml` to map region labels to Velocity backend names.
+Define RTP destinations in the active `rtp.yml`. Fresh profiles use `rtp.gui.region-menu.use-network-locations: auto`. With an empty RTP catalogue, this shows enabled topology routes in multi-proxy mode. Upgrading an older profile sets this switch to `false` and keeps its previous menu. Set it to `true` to opt in on any profile. Fresh regional profiles contain EU and USA. In `rtp.gui.region-menu`, use `location-count` for the number of routes, `title` for the chest title and `location-items.<id>` for each coloured label and block. Run `/telehop reload config` and reopen the menu. The region picker centres the choices available to each player in YAML order. Set `rtp.gui.region-menu.spaced-up-to` (default `4`) to choose how many icons can have an empty slot between them. The standard Overworld, Nether and The End choices use grass, netherrack and End stone with gradient labels. Edit `rtp.gui.dimension-defaults` to change the standard materials and gradients. A name or material set under `rtp.gui.dimension-items.<id>` takes precedence. Empty dimension mappings discover loaded worlds, including Multiverse worlds. A direct command can reference your own configured region, dimension or world. For a command that sends a player to another backend, configure the same ID and matching rules at both ends. Use the active profile's `general.yml` to map region labels to Velocity backend names.
 
 ## Apply changes and recover
 

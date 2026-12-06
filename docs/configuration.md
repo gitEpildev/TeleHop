@@ -22,7 +22,7 @@ The root accepts `config-version: 1`, `platform.detection: AUTO`, `commands.cust
 | `config/<profile>/teleport.yml` | Countdown, particles and sounds |
 | `config/<profile>/tpa.yml` | TPA timeout, cooldown, delay and movement cancellation |
 | `config/<profile>/rtp.yml` | RTP regions, worlds, search radii and menus |
-| `config/<profile>/respawn.yml` | Death respawn settings, beds, anchors and excluded worlds |
+| `config/<profile>/respawn.yml` | Death respawn settings, beds, anchors, excluded worlds and the separate void-rescue world list |
 | `config/<profile>/home.yml` | Home slots, menus and backend restrictions |
 | `config/database.yml`, `config/WIKI.md` | Shared database settings and bundled guide |
 | `commands/`, `languages/` | Command groups and messages shared across profiles |
@@ -54,6 +54,8 @@ Use `/telehop config validate` to check the candidate and `/telehop reload` or `
 |-----|------|---------|-------------|
 | `features.hub` | boolean | `false` | Register the hub command and its configured aliases on this backend after the backend restarts |
 | `features.spawn` | boolean | `true` | Enable spawn travel, including custom spawn labels. Turning it off also disables the hub respawn override. |
+| `features.hub-spawn` | boolean | `false` | Place players joining the configured hub at its saved default. Explicit TeleHop destinations take precedence. |
+| `features.void-rescue` | boolean | `false` | Rescue players with the rescue permission on first void damage in a listed world. |
 | `features.hub-respawn` | boolean | `true` | Use TeleHop’s saved spawn for respawns on a backend whose `server-name` matches `hub-server`. Requires `features.spawn`. Set to `false` to keep the spawn command and let the server or a lobby plugin choose the respawn location. |
 | `features.rtp` | boolean | `true` | Enable/disable `/rtp` |
 | `features.tpa` | boolean | `true` | Enable/disable TPA commands |
@@ -66,7 +68,9 @@ Use `/telehop config validate` to check the candidate and `/telehop reload` or `
 | `features.random-respawn` | boolean | `true` | Enable random death respawn on this backend |
 | `features.last-location` | boolean | `true` | Enable/disable `/lastlocation` |
 
-The hub switch controls command registration at startup. Upgrades inherit `hub-command.enabled` from the old `spawns.yml` when the new switch is missing. For the other switches, when a feature is `false`, its commands still exist but display "This feature is disabled on this server."
+Hub arrival, death respawn and void rescue respond to gameplay events and can be enabled independently. The two void permissions are checked on the source backend. Hub arrival uses its feature switch for all ordinary arrivals on the configured hub. [Permission reference](permissions.md)
+
+The hub switch controls command registration at startup. Upgrades inherit `hub-command.enabled` from the old `spawns.yml` when the new switch is missing. For other command-backed features, the commands stay registered and report when the feature is disabled.
 
 ## `config/<profile>/teleport.yml`
 
@@ -105,7 +109,13 @@ Supported `<type>` values: `default`, `spawn`, `tpa`, `rtp`, `warp`, `home`, `ba
 | `rtp.default-region` | string | First region | Region for ordinary arrivals with no region selector |
 | `rtp.default-dimension` | string | First dimension | Dimension used when a direct command or ordinary arrival omits a world and dimension |
 | `rtp.gui.select-dimension-without-region` | boolean | `true` in fresh profiles | Open the dimension selector when no regions exist. An omitted setting preserves direct travel. |
-| `rtp.gui.dimension-items.<id>` | map | Grass block labelled with the ID | Display material, name and lore for a configured dimension |
+| `rtp.gui.region-menu.title` | MiniMessage | Select Region in dark purple | Chest title. Named and hex colours or gradients apply when the player reopens the menu after a reload. |
+| `rtp.gui.region-menu.use-network-locations` | `auto`, `true` or `false` | Fresh: `auto`. Upgrade from a profile missing this key: `false`. | With an empty RTP catalogue, `auto` follows multi-proxy mode. Use `true` to show enabled topology routes on any profile and `false` to keep local dimension selection or direct travel. |
+| `rtp.gui.region-menu.location-count` | non-negative integer | `2` | Maximum automatic locations in topology order. Zero shows all enabled routes. |
+| `rtp.gui.region-menu.location-items.<id>` and `default-item` | map | EU in blue, USA in red | Each automatic location can override its block, MiniMessage name and lore. Other IDs inherit the generic block and name. |
+| `rtp.gui.region-menu.spaced-up-to` | integer (0 to 5) | `4` | Space small groups in a centred row. Larger groups use compact rows. |
+| `rtp.gui.dimension-defaults.<id>` | map | Standard material and gradient | Sets the icon and MiniMessage name for `overworld`, `nether` or `end`. The `<dimension>` placeholder uses the active language. |
+| `rtp.gui.dimension-items.<id>` | map | `{}` | Override the material, name or lore of an individual choice. Other fields inherit its standard style. Custom dimensions without a style use a grass block labelled with their ID. |
 | `rtp.gui.*` | map | - | Region and dimension picker GUI settings |
 | `rtp.gui.ping.enabled` | boolean | `true` | Show estimated destination ping on region items, refreshed twice per second while the menu is open |
 | `rtp.gui.ping.proxy-ping` | boolean | `true` | Include the proxy-to-destination leg in the estimate (measured by Velocity every 10s). `false` shows only the player's current ping |
@@ -128,7 +138,18 @@ rtp:
 
 ## `config/<profile>/respawn.yml`
 
+| Setting | Default | What it changes |
+|---|---|---|
+| `random-respawn.world` | Empty | Search the death world or choose a specific loaded world. |
+| `random-respawn.radius` | `10000` | Maximum search distance in blocks from zero on each horizontal axis. |
+| `random-respawn.respect-bed-spawn` | `true` | Keep a valid bed respawn. |
+| `random-respawn.respect-anchor-spawn` | `true` | Keep a valid respawn anchor. |
+| `random-respawn.excluded-worlds` | `[]` | Skip random respawn for matching death worlds. |
+| `void-rescue.worlds` | `[]` | Enable rescue only in these exact worlds when its feature and permission are active. |
+
 Leave `random-respawn.world` empty to search the world where the player died. Enter a loaded world name or namespaced world key to select a fixed destination. A missing configured world leaves the ordinary respawn in place. `random-respawn.excluded-worlds` starts empty and accepts exact names or prefixes ending in `*`. Existing world selections and exclusions carry through an upgrade. A standalone server can use random respawn with its default identity. A connected network hub skips the random search. Its saved spawn override is controlled separately by `features.hub-respawn`. On a standalone server, turn off both respawn switches if another plugin handles all deaths.
+
+Set `void-rescue.worlds` to a YAML list of exact source world names or namespaced keys. The default is `[]`. Enable `features.void-rescue` separately and grant the source permissions. The destination comes from the configured global hub's `storage.yml`. [World list and LuckPerms setup](spawns.md#rescue-players-from-the-void)
 
 ## `config/<profile>/home.yml`
 

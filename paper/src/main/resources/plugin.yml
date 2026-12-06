@@ -1,5 +1,5 @@
 name: TeleHop
-version: 4.1.2
+version: 4.2.0
 main: com.telehop.paper.NetworkPaperPlugin
 api-version: "1.21"
 authors: [Epildev]
@@ -138,6 +138,12 @@ permissions:
   telehop.rtp.bypasscooldown:
     description: Bypass RTP cooldown
     default: op
+  telehop.void.rescue:
+    description: Attempt automatic rescue from the void in enabled worlds
+    default: false
+  telehop.void.override:
+    description: Keep inventory on void death with the rescue permission
+    default: false
   telehop.rtp.bypassdelay:
     description: Bypass RTP countdown delay
     default: op

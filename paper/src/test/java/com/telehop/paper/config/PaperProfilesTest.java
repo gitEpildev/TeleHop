@@ -56,6 +56,60 @@ class PaperProfilesTest {
         }
     }
 
+    @EnumSource(DeploymentConfig.Mode.class)
+    @ParameterizedTest void networkLocationUpgradePreservesTheActiveAndInactivePlayerMenus(DeploymentConfig.Mode mode) throws Exception {
+        Files.writeString(dir.resolve("config.yml"), DeploymentConfig.initial(mode, false));
+        var selected = PaperProfiles.prepareFiles(dir, plugin(), true);
+        Path rtp = selected.profileDirectory(dir).resolve("rtp.yml");
+        assertEquals("auto", PaperProfiles.yaml(rtp).get(PaperProfiles.USE_NETWORK_LOCATIONS));
+        Path other = dir.resolve("config").resolve(mode == DeploymentConfig.Mode.MULTI ? "single" : "multi").resolve("rtp.yml");
+        byte[] inactive = Files.readAllBytes(other);
+        var older = PaperProfiles.yaml(rtp);
+        older.set(PaperProfiles.USE_NETWORK_LOCATIONS, null);
+        older.set("rtp.gui.region-menu.title", "Our destinations");
+        older.save(rtp.toFile());
+        PaperProfiles.prepareFiles(dir, plugin(), false);
+        var upgraded = PaperProfiles.yaml(rtp);
+        assertEquals(Boolean.FALSE, upgraded.get(PaperProfiles.USE_NETWORK_LOCATIONS));
+        assertEquals("Our destinations", upgraded.getString("rtp.gui.region-menu.title"));
+        assertArrayEquals(inactive, Files.readAllBytes(other));
+        upgraded.set(PaperProfiles.USE_NETWORK_LOCATIONS, true);
+        upgraded.save(rtp.toFile());
+        byte[] optedIn = Files.readAllBytes(rtp);
+        PaperProfiles.prepareFiles(dir, plugin(), false);
+        assertArrayEquals(optedIn, Files.readAllBytes(rtp));
+    }
+
+    @Test void upgradesDimensionStylesWithoutChangingTheOperatorsMenu() throws Exception {
+        Path profile = PaperProfiles.prepareFiles(dir, plugin(), true).profileDirectory(dir);
+        Path file = profile.resolve("rtp.yml");
+        Files.writeString(file, """
+                rtp:
+                  dimensions: {overworld: harbour, caves: deep_mines}
+                  gui:
+                    region-menu: {spaced-up-to: 3}
+                    dimension-defaults:
+                      overworld: {material: MOSS_BLOCK}
+                    dimension-items:
+                      overworld: {name: Harbour, lore: [Welcome]}
+                      caves: {material: STONE, name: Caverns}
+                """);
+        PaperProfiles.prepareFiles(dir, plugin(), false);
+        var active = PaperProfiles.yaml(file);
+        assertEquals(3, active.getInt(PaperProfiles.REGION_SPACING));
+        assertEquals("MOSS_BLOCK", active.getString("rtp.gui.dimension-defaults.overworld.material"));
+        assertTrue(active.getString("rtp.gui.dimension-defaults.overworld.name").contains("<gradient:"));
+        assertEquals("END_STONE", active.getString("rtp.gui.dimension-defaults.end.material"));
+        assertEquals("Harbour", active.getString("rtp.gui.dimension-items.overworld.name"));
+        assertEquals(java.util.List.of("Welcome"), active.getStringList("rtp.gui.dimension-items.overworld.lore"));
+        assertEquals("Caverns", active.getString("rtp.gui.dimension-items.caves.name"));
+        assertEquals("deep_mines", active.getString("rtp.dimensions.caves"));
+        assertFalse(active.contains("rtp.dimensions.end"));
+        String saved = Files.readString(file);
+        PaperProfiles.prepareFiles(dir, plugin(), false);
+        assertEquals(saved, Files.readString(file));
+    }
+
     @Test void upgradeAddsTheHubRespawnSwitchAndKeepsTheOperatorsChoiceOnRestart() throws Exception {
         var plugin = plugin();
         var settings = mock(PaperSettings.class);
@@ -68,16 +122,37 @@ class PaperProfilesTest {
             var old = PaperProfiles.yaml(features);
             old.set("features.hub-respawn", null);
             old.set("features.spawn", false);
+            old.set("features.hub-spawn", null);
+            old.set("features.void-rescue", null);
+            Path respawn = features.resolveSibling("respawn.yml");
+            var previous = PaperProfiles.yaml(respawn);
+            previous.set("void-rescue", null);
+            previous.set("random-respawn.radius", 1750);
+            previous.set("random-respawn.respect-bed-spawn", false);
+            previous.set("random-respawn.excluded-worlds", java.util.List.of("arena_*"));
+            previous.setComments("random-respawn.radius", java.util.List.of("Use our existing arena radius."));
+            previous.save(respawn.toFile());
             old.save(features.toFile());
 
             PaperProfiles.initialise(plugin);
             var upgraded = PaperProfiles.yaml(features);
             assertEquals(Boolean.TRUE, upgraded.get("features.hub-respawn"));
             assertEquals(Boolean.FALSE, upgraded.get("features.spawn"));
+            assertEquals(Boolean.FALSE, upgraded.get("features.hub-spawn"));
+            assertEquals(Boolean.FALSE, upgraded.get("features.void-rescue"));
+            var respawnAfter = PaperProfiles.yaml(respawn);
+            assertEquals(java.util.List.of(), respawnAfter.get("void-rescue.worlds"));
+            assertEquals(1750, respawnAfter.getInt("random-respawn.radius"));
+            assertFalse(respawnAfter.getBoolean("random-respawn.respect-bed-spawn"));
+            assertEquals(java.util.List.of("arena_*"), respawnAfter.getStringList("random-respawn.excluded-worlds"));
+            assertEquals(java.util.List.of("Use our existing arena radius."), respawnAfter.getComments("random-respawn.radius"));
+            assertTrue(Files.readString(respawn).contains("TeleHop - Random Respawn Configuration"));
+            upgraded.set("features.hub-spawn", true);
             upgraded.set("features.hub-respawn", false);
             upgraded.save(features.toFile());
             PaperProfiles.initialise(plugin);
             assertEquals(Boolean.FALSE, PaperProfiles.yaml(features).get("features.hub-respawn"));
+            assertEquals(Boolean.TRUE, PaperProfiles.yaml(features).get("features.hub-spawn"));
         }
     }
 
@@ -196,7 +271,8 @@ class PaperProfilesTest {
         assertEquals(java.util.List.of("private_gardens"), ConfigYaml.get(respawn, "random-respawn.excluded-worlds", null));
         assertEquals("world_nether", ConfigYaml.get(yaml, "rtp.dimensions.nether", null));
         assertEquals("overworld", ConfigYaml.get(yaml, "rtp.default-dimension", null));
-        assertEquals("END_STONE", ConfigYaml.get(yaml, "rtp.gui.dimension-items.end.material", null));
+        assertEquals("END_STONE", ConfigYaml.get(yaml, "rtp.gui.dimension-defaults.end.material", null));
+        assertNull(ConfigYaml.get(yaml, "rtp.gui.dimension-items.end.material", null));
         assertEquals(1200, ConfigYaml.get(yaml, "rtp.max-radius", null));
     }
 

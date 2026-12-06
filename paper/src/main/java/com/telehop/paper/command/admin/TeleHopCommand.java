@@ -147,7 +147,8 @@ public class TeleHopCommand extends BaseCommand {
             PlatformText.send(sender, plugin.messageService().raw(key));
         }
         for (String node : java.util.List.of(
-                PermissionNodes.SPAWN_NAMED, PermissionNodes.HUB, PermissionNodes.TP_PLAYER_SELF,
+                PermissionNodes.SPAWN_NAMED, PermissionNodes.HUB, PermissionNodes.VOID_RESCUE, PermissionNodes.VOID_OVERRIDE,
+                PermissionNodes.TP_PLAYER_SELF,
                 PermissionNodes.TP_PLAYER_OTHERS, PermissionNodes.ADMIN_SPAWN_LIST, PermissionNodes.ADMIN_SPAWN_SET,
                 PermissionNodes.ADMIN_SPAWN_DELETE, PermissionNodes.ADMIN_HOMES_LIST, PermissionNodes.ADMIN_HOMES_VISIT,
                 PermissionNodes.ADMIN_HOMES_SET, PermissionNodes.ADMIN_HOMES_DELETE, PermissionNodes.ADMIN_LASTLOCATION_VIEW,

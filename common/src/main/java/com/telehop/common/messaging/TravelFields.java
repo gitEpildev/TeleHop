@@ -21,6 +21,9 @@ public final class TravelFields {
             }
             return switch (packet.getType()) {
                 case TRANSFER_PLAYER -> has(packet, "uuid", "targetServer");
+                case VOID_RESCUE_TRANSFER, VOID_RESCUE_ARRIVAL, VOID_RESCUE_CANCEL ->
+                        has(packet, "uuid", "fallId", "startedAt") && UUID.fromString(packet.get("fallId")).toString().equals(packet.get("fallId"))
+                                && Long.parseLong(packet.get("startedAt")) > 0 && (!proxy || has(packet, "targetServer"));
                 case VARIANT_TRANSFER, VARIANT_ARRIVAL -> has(packet, "uuid", "variant", "kind")
                         && Set.of("rtp", "spawn", "hub").contains(packet.get("kind"))
                         && (!proxy || has(packet, "targetServer"));

@@ -2,6 +2,7 @@ package com.telehop.paper.config;
 
 import com.telehop.common.PermissionNodes;
 import com.telehop.paper.service.PermissionService;
+import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 
@@ -18,38 +19,83 @@ public final class RtpPolicy {
     public record Region(String world, int radius, String material, String title, List<String> lore) {}
     public record Choice(String region, String dimension, String server, String world, int radius) {}
     public record Menu(String title, int rows) {}
-    public record Item(String material, String title, List<String> lore) {}
+    public record Item(String material, String title, List<String> lore, String defaultTitleKey) {}
+
+    private static String standardDimension(String id) {
+        return switch (id) {
+            case "overworld", "minecraft:overworld" -> "overworld";
+            case "nether", "the_nether", "minecraft:the_nether" -> "nether";
+            case "end", "the_end", "minecraft:the_end" -> "end";
+            default -> null;
+        };
+    }
 
     private final Map<String, String> servers;
     private final Map<String, PaperSettings.RegionConfig> networkRegions;
     private final String local;
     private final int cap;
     private final Map<String, Region> regions;
+    private final java.util.Set<String> configuredRegionIds;
     private final Map<String, String> dimensions;
     private final String defaultRegion;
     private final String defaultDimension;
     private final Map<String, Item> dimensionItems;
     private final Menu regionMenu;
+    private final int regionSpacingLimit;
     private final Menu dimensionMenu;
     private final boolean selectDimensionWithoutRegion;
     private final boolean ping;
     private final boolean proxyPing;
 
-    RtpPolicy(ConfigurationSection cfg, PaperSettings settings, Supplier<List<String>> loadedWorlds) {
+    RtpPolicy(ConfigurationSection cfg, PaperSettings settings, Supplier<List<World>> loadedWorlds) {
         local = settings.serverName();
         servers = settings.servers();
         networkRegions = settings.regions();
         cap = Objects.requireNonNullElse(TravelVariant.number(cfg, "rtp.max-radius", 1, 29999984), 25000);
         var defined = new LinkedHashMap<String, Region>();
+        var known = new java.util.LinkedHashSet<String>();
+        String menu = PaperProfiles.REGION_MENU;
+        int limit = Objects.requireNonNull(TravelVariant.number(cfg, menu + "location-count", 0, Integer.MAX_VALUE));
+        Object routing = cfg.get(PaperProfiles.USE_NETWORK_LOCATIONS);
+        boolean fromNetwork;
+        if ("auto".equals(routing)) fromNetwork = settings.multiProxyEnabled();
+        else if (routing instanceof Boolean enabled) fromNetwork = enabled;
+        else throw TravelVariant.invalid(cfg, PaperProfiles.USE_NETWORK_LOCATIONS + " must be auto, true or false");
+        var styles = TravelVariant.optionalSection(cfg, menu + "location-items");
+        var fallback = TravelVariant.section(cfg, menu + "default-item");
+        for (String field : List.of("material", "name")) {
+            if (!fallback.isString(field) || fallback.getString(field).isBlank())
+                throw TravelVariant.invalid(fallback, field + " must be a non-empty string");
+        }
         var section = TravelVariant.optionalSection(cfg, "rtp.regions");
         if (section != null) for (String id : section.getKeys(false)) {
             TravelVariant.identifier(id);
             var value = TravelVariant.section(section, id);
+            known.add(id);
+            if (!TravelVariant.flag(value, "enabled", true)) continue;
             defined.put(id, new Region(value.getString("world"), Math.min(cap,
                     Objects.requireNonNullElse(TravelVariant.number(value, "radius", 1, 29999984), cap)),
                     value.getString("gui.material", "GRASS_BLOCK"), value.getString("gui.name", id),
                     List.copyOf(value.getStringList("gui.lore"))));
         }
+        // An explicit catalogue controls its own order and size, even when every entry is disabled.
+        if (known.isEmpty() && fromNetwork) {
+            for (String id : networkRegions.keySet()) {
+                if (!id.matches("[a-z0-9_-]{1,64}")) continue;
+                known.add(id);
+                if (limit != 0 && defined.size() >= limit) continue;
+                var style = styles == null ? null : TravelVariant.optionalSection(styles, id);
+                String name = fallback.getString("name");
+                String material = fallback.getString("material");
+                if (style != null) {
+                    name = style.getString("name", name);
+                    material = style.getString("material", material);
+                }
+                defined.put(id, new Region(null, cap, material, name.replace("<region>", id),
+                        style == null ? List.of() : List.copyOf(style.getStringList("lore"))));
+            }
+        }
+        configuredRegionIds = java.util.Set.copyOf(known);
         regions = Collections.unmodifiableMap(defined);
         var worlds = new LinkedHashMap<String, String>();
         var dims = TravelVariant.optionalSection(cfg, "rtp.dimensions");
@@ -58,23 +104,38 @@ public final class RtpPolicy {
             if (!dims.isString(id) || dims.getString(id).isBlank()) throw TravelVariant.invalid(dims, "world missing for " + id);
             worlds.put(id, dims.getString(id));
         }
-        if (worlds.isEmpty()) for (String name : loadedWorlds.get()) {
+        var discoveredKeys = new LinkedHashMap<String, String>();
+        if (worlds.isEmpty()) for (World world : loadedWorlds.get()) {
+            String name = world.getName();
             String id = name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "-");
             if (id.isBlank() || id.length() > 64 || worlds.putIfAbsent(id, name) != null)
                 throw new IllegalArgumentException("Set rtp.dimensions explicitly for world " + name + " to give it a unique ID");
+            discoveredKeys.put(id, world.getKey().toString());
         }
         dimensions = Collections.unmodifiableMap(worlds);
-        defaultRegion = defaultId(cfg, "rtp.default-region", regions);
+        String preferredRegion = cfg.getString("rtp.default-region");
+        defaultRegion = preferredRegion != null && configuredRegionIds.contains(preferredRegion) && !regions.containsKey(preferredRegion)
+                ? regions.keySet().stream().findFirst().orElse("") : defaultId(cfg, "rtp.default-region", regions);
         defaultDimension = defaultId(cfg, "rtp.default-dimension", dimensions);
         var items = new LinkedHashMap<String, Item>();
         var configuredItems = TravelVariant.optionalSection(cfg, "rtp.gui.dimension-items");
         if (configuredItems != null) for (String id : configuredItems.getKeys(false)) {
             if (!dimensions.containsKey(id)) throw TravelVariant.invalid(configuredItems, "unknown dimension " + id);
-            var item = TravelVariant.section(configuredItems, id);
-            items.put(id, new Item(item.getString("material", "GRASS_BLOCK"), item.getString("name", id), List.copyOf(item.getStringList("lore"))));
+        }
+        for (String id : worlds.keySet()) {
+            String standard = standardDimension(discoveredKeys.getOrDefault(id, id));
+            var preset = standard == null ? null : TravelVariant.section(cfg, "rtp.gui.dimension-defaults." + standard);
+            var item = configuredItems == null ? null : TravelVariant.optionalSection(configuredItems, id);
+            String material = preset == null ? "GRASS_BLOCK" : preset.getString("material");
+            String name = preset == null ? id : preset.getString("name");
+            items.put(id, new Item(item == null ? material : item.getString("material", material),
+                    item == null ? name : item.getString("name", name),
+                    item == null ? List.of() : List.copyOf(item.getStringList("lore")),
+                    standard == null ? null : "rtp-dimension-" + standard));
         }
         dimensionItems = Map.copyOf(items);
         regionMenu = menu(cfg, "region-menu", "<dark_purple>Select Region</dark_purple>");
+        regionSpacingLimit = Objects.requireNonNull(TravelVariant.number(cfg, PaperProfiles.REGION_SPACING, 0, 5));
         dimensionMenu = menu(cfg, "dimension-menu", "<gold>Select Dimension</gold>");
         selectDimensionWithoutRegion = TravelVariant.flag(cfg, "rtp.gui.select-dimension-without-region", false);
         ping = TravelVariant.flag(cfg, "rtp.gui.ping.enabled", true);
@@ -88,7 +149,7 @@ public final class RtpPolicy {
     }
 
     public Item dimensionItem(String id, String fallbackName) {
-        return dimensionItems.getOrDefault(id, new Item("GRASS_BLOCK", fallbackName, List.of()));
+        return dimensionItems.getOrDefault(id, new Item("GRASS_BLOCK", fallbackName, List.of(), null));
     }
 
     private static Menu menu(ConfigurationSection cfg, String key, String fallback) {
@@ -98,6 +159,7 @@ public final class RtpPolicy {
     }
 
     public Menu regionMenu() { return regionMenu; }
+    public int regionSpacingLimit() { return regionSpacingLimit; }
     public Menu dimensionMenu() { return dimensionMenu; }
     public boolean selectDimensionWithoutRegion() { return selectDimensionWithoutRegion; }
     public boolean ping() { return ping; }
@@ -110,7 +172,7 @@ public final class RtpPolicy {
         if (variant.required().contains("region") && variant.region() == null
                 || variant.required().contains("dimension") && variant.world() != null)
             throw new IllegalArgumentException("Required permission scope has no selected ID for " + variant.id());
-        if (variant.region() != null && !regions.containsKey(variant.region())) throw new IllegalArgumentException("Unknown RTP region for " + variant.id());
+        if (variant.region() != null && !configuredRegionIds.contains(variant.region())) throw new IllegalArgumentException("Unknown RTP region for " + variant.id());
         if (variant.dimension() != null && !dimensions.containsKey(variant.dimension())) throw new IllegalArgumentException("Unknown RTP dimension for " + variant.id());
         if (variant.server() != null && !local.equalsIgnoreCase(variant.server()) && !servers.containsValue(variant.server())
                 && networkRegions.values().stream().noneMatch(region -> region.servers().contains(variant.server())))

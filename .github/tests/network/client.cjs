@@ -46,10 +46,12 @@ bot.on('windowOpen', window => {
   console.log('MENU', items.join(' '))
 })
 readline.createInterface({ input: process.stdin }).on('line', line => {
-  if (line === ':title') {
+  if (line === ':title' || line === ':title-style') {
     const title = bot.currentWindow.title
     const ChatMessage = require('prismarine-chat')(bot.registry)
-    console.log('MENU_TITLE', JSON.stringify(ChatMessage.fromNotch(title).toString()))
+    const content = ChatMessage.fromNotch(title)
+    if (line === ':title-style') console.log('TITLE_STYLE', JSON.stringify(content.json))
+    else console.log('MENU_TITLE', JSON.stringify(content.toString()))
     return
   }
   if (line.startsWith(':item ')) {

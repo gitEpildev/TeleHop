@@ -22,6 +22,8 @@ public final class PermissionNodes {
     public static final String PWARP = "telehop.pwarp";
     public static final String WARP_LIMIT_PREFIX = "telehop.warps.";
     public static final String RTP_BYPASS_COOLDOWN = "telehop.rtp.bypasscooldown";
+    public static final String VOID_RESCUE = "telehop.void.rescue";
+    public static final String VOID_OVERRIDE = "telehop.void.override";
     public static final String RTP_BYPASS_DELAY = "telehop.rtp.bypassdelay";
     public static final String TPA_BYPASS_COOLDOWN = "telehop.tpa.bypasscooldown";
     public static final String HOMES = "telehop.homes";

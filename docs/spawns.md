@@ -77,6 +77,26 @@ Restart the backend to register `/hub`. To change its label, enable `commands.cu
 
 An upgrade from 3.0.0 inherits `hub-command.enabled` from the old `config/spawns.yml` when `features.hub` is absent. V4 removes the obsolete switch from the active spawn configuration. [Migration and recovery](migration.md)
 
+## Rescue players from the void
+
+1. On the backend named by `hub-server`, stand at a safe landing point and run `/telehop spawn setdefault`. This writes the world, coordinates and facing direction to that backend's `storage.yml`. For standalone use, set `hub-server` to the local `server-name`.
+2. On each backend where a fall should trigger rescue, set `features.void-rescue: true` in the active profile's `features.yml`. In its `respawn.yml`, list the exact loaded world names or namespaced keys. An empty list enables no worlds. For example, this includes a lobby world and leaves a separate duels world to its own rules.
+
+```yaml
+void-rescue:
+  worlds:
+    - lobby
+```
+
+3. Run `/telehop config validate` and `/telehop reload config` on each edited backend. In the LuckPerms console, grant `lp group member permission set telehop.void.rescue true` to the group you want rescued. To keep the inventory on a void death as well, grant that group `telehop.void.override`. Both grants are checked on the backend where the player falls.
+4. Test with a member in the listed world. The first void damage triggers one rescue attempt. A remote trip uses the player's current Velocity proxy, which must be able to reach the global hub. If rescue fails, normal damage resumes after at most five seconds. With both permissions, a void death in a listed world retains the inventory, including armour and the off hand. Experience follows the server's death rules.
+
+## Spawn on joining the hub
+
+Hub joins and void rescue use the global hub's saved default in `storage.yml`. To move that landing point, stand at the new location on the hub and run `/telehop spawn setdefault` again. Named entries in `spawns.yml` serve `/spawn <name>` and explicit spawn routes.
+
+Enable `features.hub-spawn` in the hub's active `features.yml` to place ordinary joins and transfers onto the hub at its saved default. Velocity selects the initial backend using its server order. The switch applies when a player reaches the configured hub and defaults to false. TeleHop applies it before completing an explicit arrival such as `/tp <player>`. If a lobby plugin also teleports players on join, turn off that plugin's join teleport when TeleHop manages arrivals. Set `features.hub-respawn` separately for deaths. [Configuration reference](configuration.md)
+
 ## Manage destinations in game
 
 | Command | Effect |

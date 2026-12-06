@@ -27,7 +27,7 @@ regions:
     hub: gate
 ```
 
-Choose your own region and backend names. Regional spawn routing uses the player's **current backend**. Players on the same backend receive the same regional default regardless of the entry proxy. Configure explicit named or per-world routes in the source backend's `config/multi/spawns.yml`. Define named locations on the backend that owns the world. Travel between loaded worlds on that backend is local, including Multiverse worlds.
+Fresh profiles contain editable EU and USA entries. Choose your own region and backend names. A region can be disabled with `enabled: false`. Once automatic network locations are enabled, `rtp.gui.region-menu.location-count` controls how many enabled locations appear in the picker. Each proxy still needs its own ID. [RTP menu settings](rtp.md#network-locations-and-colours) Regional spawn routing uses the player's **current backend**. Players on the same backend receive the same regional default regardless of the entry proxy. Configure explicit named or per-world routes in the source backend's `config/multi/spawns.yml`. Define named locations on the backend that owns the world. Travel between loaded worlds on that backend is local, including Multiverse worlds.
 
 Bare `/spawn` tries the world's configured override, then the backend's route, then its regional or global hub. The optional `/hub` command always uses `hub-server`. Restart when changing profile, backend identity, messaging or command registration. Run `/telehop config validate` and `/telehop reload config` for reloadable route changes. [Spawn routing](spawns.md)
 
@@ -38,3 +38,5 @@ Join through two different proxies. Test a player lookup and a TPA between them,
 To check named spawns after an upgrade, pick an existing destination with decimal yaw and pitch. Use `/spawn <name>` from each entry proxy and check the arrival position and facing direction. The destination's owning backend reads the same saved angles for either entry proxy. To check hub routing independently, run `/spawn` from a backend with a regional hub, then `/hub` with the global hub set to a different backend.
 
 New cross-server command variants require matching V4 support on the backends and proxy. Legacy named travel through a 2.3.0 proxy is rejected before the switch. A destination backend rolled back independently may accept the connection but fail the placement, leaving the player at its ordinary arrival point. Roll out matching JARs together and keep pre-upgrade data backups. [Velocity settings](velocity.md) · [Upgrade procedure](migration.md)
+
+Void rescue in 4.2.0 uses the global `hub-server`, even when bare `/spawn` uses a regional hub. Register the same global destination on each proxy. Test with two players entering through different proxies and check that only the falling player moves. [Void rescue setup](spawns.md#rescue-players-from-the-void)

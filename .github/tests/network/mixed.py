@@ -37,7 +37,8 @@ def backend(stack, args, root, name, port):
               f"destinations:\n  {identifier}: {{{point_yaml(coords)}, access: public}}\n")
     rtp = regional_settings(8, dimension="overworld")
     return paper(stack, args, name, port, root, general=general, spawns=spawns, rtp=rtp,
-                 profile="multi", features="features: {hub: true, spawn: true}\n",
+                 profile="multi", features="features: {hub: true, spawn: true, void-rescue: true}\n",
+                 respawn="void-rescue: {worlds: [world]}\n",
                  regions="regions: {review: {servers: [hub, survival], hub: hub}}\n",
                  messaging=f"messaging: {{request-timeout-ms: {TIMEOUT_MS}}}\n",
                  storage="spawn: {" + point_yaml(default) + "}\n")
@@ -159,6 +160,15 @@ def exercise(root, servers, request_port, observer_port, label, *, legacy=False)
             survival.wait(name + " joined the game", arrival)
             assert_entity_values(survival, "Pos", OBSERVER_POS, name)
             survival.command("minecraft:deop " + away_guest, "(?i)no longer|removed|not an operator")
+            # Rescue travels on the falling player's proxy even when the first server carrier belongs to another.
+            move(bot, name, "/server hub", hub)
+            hub.command(f"lp user {name} permission set telehop.void.rescue true", "true")
+            arrival = survival.mark()
+            hub.command(f"minecraft:tp {name} 20 -170 -10", "Teleported")
+            survival.wait(name + " joined the game", arrival)
+            placement(survival, name, BACKENDS["survival"][2])
+            assert_entity_values(survival, "Pos", OBSERVER_POS, away_guest)
+
         departing = [server.mark() for server in servers]
     hub.wait(home_guest + " left the game", departing[0])
     survival.wait(away_guest + " left the game", departing[1])

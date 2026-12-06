@@ -4,6 +4,20 @@ On each stopped backend, move the previous `telehop-paper-*.jar` out of `plugins
 
 Stop player traffic, back up the shared database and retain each instance's plugin JAR and data folder. Upgrade the Velocity proxies first, then each backend. Complete the upgrade before enabling command variants or depending on V4 permission checks across servers. A production rollback needs the JAR, configuration and database backup from the same deployment.
 
+## Upgrading from 4.1.x to 4.2.0
+
+Install the matching backend and proxy JARs. Keep the SQL database and each backend's `storage.yml`. This release uses the existing schema.
+
+| Active profile file | What the upgrade does | When you want the new behaviour |
+|---|---|---|
+| `features.yml` | Adds `features.hub-spawn: false` and `features.void-rescue: false`. Retains the value of `features.hub-respawn`. | Enable hub arrival on the global hub. Enable rescue on the backends where players can fall. |
+| `respawn.yml` | Keeps the random-respawn settings and adds an empty `void-rescue.worlds` list. | List the source worlds. Grant `telehop.void.rescue` there. Add `telehop.void.override` for inventory retention on a void death. |
+| `rtp.yml` | Adds `rtp.gui.region-menu.use-network-locations: false` when absent. A backend with an empty RTP region list keeps its existing dimension picker or direct destination. Your explicit regions, world mappings, menu titles and item overrides take precedence. | Set the switch to `true` to use configured topology routes or `auto` to follow the profile's multi-proxy setting. Edit `location-count` to choose how many enabled routes are displayed. |
+| `rtp.yml` appearance | Adds missing standard dimension styles and the `spaced-up-to` setting. Explicit names, blocks and lore keep their values. | Customise the region or dimension display and reopen the picker. |
+| `regions.yml` | Existing route definitions keep their contents. Fresh MULTI and CUSTOM templates include editable EU and USA examples. | Match route members to the backend names registered on Velocity. |
+
+Run `/telehop config validate` on each edited backend, then `/telehop reload config` for reloadable settings. Before enabling arrivals or rescue, check the saved point on the hub. Test an ordinary arrival and an explicit teleport to a player standing away from that spawn. Sites managing their own migration can compare the active files with the bundled templates and follow the recovery instructions below. [Feature setup and LuckPerms grants](spawns.md#rescue-players-from-the-void) · [RTP settings](rtp.md#network-locations-and-colours)
+
 ## Upgrading from 4.1.1 to 4.1.2
 
 Install the matching backend JAR on every backend and the matching Velocity JAR on every proxy. Keep the existing database, `storage.yml` and profile directories. Named destinations keep their coordinates, facing direction, access policy and revision. The fix reads existing SQL records and requires no schema migration. Once the instances restart, try `/spawn <name>` from the owning backend and from another backend using a destination with a decimal facing direction. [Spawn routing and local defaults](spawns.md)

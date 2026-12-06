@@ -43,6 +43,47 @@ class TravelCommandsTest {
         return CommandNames.load(plugin, settings, profile.toFile(), rename, additional, true);
     }
 
+    @Test void regionSpacingComesFromTheProfileAndRejectsValuesThatDoNotFit() throws Exception {
+        CommandNames.installMissing(plugin, data, true);
+        assertEquals(4, load(false, false).rtp().regionSpacingLimit());
+        Files.writeString(profile.resolve("rtp.yml"), "rtp: {dimensions: {coast: coast}, gui: {region-menu: {spaced-up-to: 0}}}");
+        assertEquals(0, load(false, false).rtp().regionSpacingLimit());
+        Files.writeString(profile.resolve("rtp.yml"), "rtp: {dimensions: {coast: coast}, gui: {region-menu: {spaced-up-to: 6}}}");
+        assertThrows(IllegalArgumentException.class, () -> load(false, false));
+    }
+
+    @Test void regionalPickerUsesEnabledTopologyInOrderAndReloadsYamlPresentation() throws Exception {
+        CommandNames.installMissing(plugin, data, true);
+        var network = new java.util.LinkedHashMap<String, PaperSettings.RegionConfig>();
+        for (String id : List.of("eu", "usa", "coast", "islands")) {
+            network.put(id, new PaperSettings.RegionConfig(List.of("server-" + id), "hub"));
+        }
+        when(settings.regions()).thenReturn(network);
+        when(settings.multiProxyEnabled()).thenReturn(true);
+        String base = "rtp: {dimensions: {overworld: coast}, gui: {region-menu: {";
+        Path file = profile.resolve("rtp.yml");
+        Files.writeString(file, base + "}}}");
+        assertTrue(load(false, false).rtp().regions().isEmpty());
+        Files.writeString(file, base + "use-network-locations: auto}}}");
+        var stock = load(false, false).rtp();
+        assertEquals(List.of("eu", "usa"), List.copyOf(stock.regions().keySet()));
+        assertEquals("BLUE_WOOL", stock.regions().get("eu").material());
+        assertEquals("server-usa", stock.server("usa"));
+        Files.writeString(file, base + "use-network-locations: auto, location-count: 4, title: '<gold>Where to?</gold>', "
+                + "location-items: {coast: {name: '<green>Shore</green>', material: MOSS_BLOCK}}}}}");
+        var custom = load(false, false).rtp();
+        assertEquals(List.copyOf(network.keySet()), List.copyOf(custom.regions().keySet()));
+        assertEquals("<gold>Where to?</gold>", custom.regionMenu().title());
+        assertEquals("<green>Shore</green>", custom.regions().get("coast").title());
+        assertEquals("MOSS_BLOCK", custom.regions().get("coast").material());
+        Files.writeString(file, base + "use-network-locations: false}}}");
+        assertTrue(load(false, false).rtp().regions().isEmpty());
+        Files.writeString(file, "rtp: {default-region: closed, regions: {closed: {enabled: false}, coast: {}}, dimensions: {overworld: coast}}");
+        var explicit = load(false, false).rtp();
+        assertEquals(List.of("coast"), List.copyOf(explicit.regions().keySet()));
+        assertNull(explicit.resolve(null, "closed", "overworld"));
+    }
+
     private void rtp(String variant) throws Exception {
         CommandNames.installMissing(plugin, data, true);
         Files.writeString(data.resolve("commands/rtp.yml"), """
@@ -141,17 +182,44 @@ class TravelCommandsTest {
         assertNull(policy.resolve(null, null, "missing"));
     }
 
+    @Test void standardIconsAndLabelsCanBeOverriddenIndependently() throws Exception {
+        CommandNames.installMissing(plugin, data, true);
+        Files.writeString(profile.resolve("rtp.yml"), """
+                rtp:
+                  dimensions: {overworld: garden, nether: inferno, end: islands}
+                  gui:
+                    dimension-items:
+                      overworld: {material: MOSS_BLOCK}
+                      nether: {name: Furnace}
+                """);
+        var policy = load(false, false).rtp();
+        var surface = policy.dimensionItem("overworld", "overworld");
+        assertEquals("MOSS_BLOCK", surface.material());
+        assertTrue(surface.title().contains("<gradient:"));
+        assertEquals("rtp-dimension-overworld", surface.defaultTitleKey());
+        var nether = policy.dimensionItem("nether", "nether");
+        assertEquals("NETHERRACK", nether.material());
+        assertEquals("Furnace", nether.title());
+        var end = policy.dimensionItem("end", "end");
+        assertEquals("END_STONE", end.material());
+        assertEquals("rtp-dimension-end", end.defaultTitleKey());
+    }
+
     @Test void discoversLoadedWorldsAndRejectsAnUnknownDefault() throws Exception {
         var server = mock(org.bukkit.Server.class);
         var first = mock(org.bukkit.World.class);
         var second = mock(org.bukkit.World.class);
         when(plugin.getServer()).thenReturn(server);
         when(server.getWorlds()).thenReturn(List.of(first, second));
+        when(first.getKey()).thenReturn(org.bukkit.NamespacedKey.minecraft("overworld"));
+        when(second.getKey()).thenReturn(new org.bukkit.NamespacedKey("custom", "deep_mines"));
         when(first.getName()).thenReturn("Harbour");
         when(second.getName()).thenReturn("Deep Mines");
         CommandNames.installMissing(plugin, data, true);
         Files.writeString(profile.resolve("rtp.yml"), "rtp: {dimensions: {}, regions: {}}\n");
         var policy = load(true, true).rtp();
+        assertEquals("rtp-dimension-overworld", policy.dimensionItem("harbour", "harbour").defaultTitleKey());
+        assertEquals("deep-mines", policy.dimensionItem("deep-mines", "deep-mines").title());
         assertFalse(policy.selectDimensionWithoutRegion());
         assertEquals("Harbour", policy.resolve(null, null, null).world());
         assertEquals("Deep Mines", policy.resolve(null, null, "deep-mines").world());

@@ -31,6 +31,11 @@ public final class PacketHandler implements com.telehop.paper.messaging.PaperMes
     }
 
     @Override
+    public boolean handleRescue(NetworkPacket packet, Player carrier) {
+        return services.voidRescue().arrive(carrier, packet);
+    }
+
+    @Override
     public java.util.concurrent.CompletableFuture<Boolean> handleVariant(NetworkPacket packet, Player carrier) {
         return com.telehop.paper.service.VariantTravel.arrive(plugin, carrier, packet);
     }

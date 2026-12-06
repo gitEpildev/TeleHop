@@ -1,4 +1,4 @@
-"""Upgrade the published 3.0.1 backend and proxy on disk and check the V4 configuration."""
+"""Exercise upgrades from published split and profiled configurations on running servers."""
 import argparse
 import hashlib
 import os
@@ -40,6 +40,49 @@ def check_backups(data, saved):
         archived = entry / "original" / relative
         assert archived.read_bytes() == expected, relative
         assert hashlib.sha256(expected).hexdigest() == manifest[relative], relative
+
+
+def check_existing_multi_profile(root, bundle, version):
+    released = root / "released-profile"
+    released.mkdir()
+    old_version = "4.1.2"
+    old_name = filename("paper", old_version)
+    download(released / old_name, f"https://github.com/gitEpildev/TeleHop/releases/download/v{old_version}/{old_name}",
+             "19639f5fcf9e82ed17af90b384e8535901a2e4d17c14fbef0bd30d9d5ff06604")
+    shutil.copyfile(bundle / "command-probe.jar", released / "command-probe.jar")
+    work = root / "existing-multi"
+    work.mkdir()
+    prepare_server(work, "paper", *SERVERS["paper-1.21.11"])
+    configure(work, "paper", released, old_version)
+    data = work / "plugins/TeleHop"
+    (data / "config.yml").write_text("config-version: 1\nmode: MULTI\n")
+    boot(work, "paper", False)
+    profile = data / "config/multi"
+    routes = profile / "regions.yml"
+    routes.write_text("regions: {coast: {hub: hub, servers: [hub]}, mines: {hub: hub, servers: [hub]}}\n")
+    rtp = profile / "rtp.yml"
+    previous = config(rtp)["rtp"]
+    assert previous["regions"] == {} and "use-network-locations" not in previous["gui"]["region-menu"]
+    previous["dimensions"] = {"quarry": "world"}
+    previous["gui"]["dimension-items"] = {"quarry": {"material": "MOSS_BLOCK", "name": "Our Quarry"}}
+    rtp.write_text(yaml.safe_dump({"rtp": previous}, sort_keys=False))
+    saved_inactive = (data / "config/custom/rtp.yml").read_bytes()
+    saved_routes = routes.read_bytes()
+    (work / "plugins" / old_name).rename(root / old_name)
+    shutil.copyfile(bundle / filename("paper", version), work / "plugins" / filename("paper", version))
+    boot(work, "paper", False, game="1.21.11")
+    upgraded = config(rtp)["rtp"]
+    assert upgraded["gui"]["region-menu"]["use-network-locations"] is False
+    assert upgraded["dimensions"] == previous["dimensions"]
+    assert upgraded["gui"]["dimension-items"] == previous["gui"]["dimension-items"]
+    assert upgraded["gui"]["select-dimension-without-region"] == previous["gui"]["select-dimension-without-region"]
+    assert routes.read_bytes() == saved_routes and (data / "config/custom/rtp.yml").read_bytes() == saved_inactive
+    upgraded["gui"]["region-menu"]["use-network-locations"] = True
+    rtp.write_text(yaml.safe_dump({"rtp": upgraded}, sort_keys=False))
+    opted_in = rtp.read_bytes()
+    boot(work, "paper", False, game="1.21.11")
+    assert rtp.read_bytes() == opted_in
+    print(f"Verified {old_version} MULTI upgrade, owner opt-in on restart, custom dimensions and inactive profile.", flush=True)
 
 
 def upgrade(root, bundle, version):
@@ -110,6 +153,8 @@ def upgrade(root, bundle, version):
             assert guide.read_bytes() == stock
             print("Verified stock guide refresh and administrator notes on an existing V4 installation.", flush=True)
         print(f"Verified {platform} {PREVIOUS} to {version}, backup integrity, preserved data and repeat startup.", flush=True)
+
+    check_existing_multi_profile(root, bundle, version)
 
     # The upgrade matrix exercises both database engines against the distribution's JDBC driver.
     subprocess.run(["java", "-cp", bundle / filename("velocity", version),

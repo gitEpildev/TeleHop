@@ -136,7 +136,7 @@ def configure_variants(plugin):
 
 
 def paper(stack, args, name, port, root, *, general=None, spawns=None, storage=None, rtp=None,
-          features=None, hub_command=None, variants=False, profile="single", regions=None, messaging=None,
+          features=None, respawn=None, hub_command=None, variants=False, profile="single", regions=None, messaging=None,
           folder_name=None, plugin_jar=None, extra_plugins=PLUGINS):
     folder = root / (folder_name or name)
     folder.mkdir()
@@ -171,7 +171,7 @@ def paper(stack, args, name, port, root, *, general=None, spawns=None, storage=N
         (config.parent / "config.yml").write_text(f"config-version: 1\nmode: {profile.upper()}\n" + flags)
     (config_root / "general.yml").write_text(general or f"server-name: {name}\nhub-server: hub\n")
     for filename, content in (("features.yml", features), ("spawns.yml", spawns), ("rtp.yml", rtp),
-                              ("messaging.yml", messaging), ("regions.yml", regions)):
+                              ("messaging.yml", messaging), ("regions.yml", regions), ("respawn.yml", respawn)):
         if content is not None:
             (config_root / filename).write_text(content)
     if variants:
@@ -262,6 +262,7 @@ def delegated_staff(stack, root, port, client, survival):
     assert mysql(f"SELECT name FROM homes WHERE uuid='{owner}' AND name='review'") == ["review"]
     client.command(f"/forcedelhome-confirm {owner} review confirm", "Force-deleted home")
     assert not mysql(f"SELECT name FROM homes WHERE uuid='{owner}' AND name='review'")
+    return guest
 
 
 def menu_travel(root, client, hub, survival):
@@ -375,6 +376,8 @@ def run(args):
         client = Process(stack, client_dir, ["node", str(Path(__file__).with_name("client.cjs").resolve()), str(ports[0])], None)
         client.wait("CLIENT_READY", seconds=150)
         hub.command("op ReviewMember", r"operator|opped")
+        from rtp_icons import check_profile
+        check_profile(root, client, hub)
         client.command("/telehop spawn setdefault", "Saved the default spawn")
         client.command("/spawn", "Teleporting to spawn")
         assert mysql("SELECT default_world, routing_enabled, hub_command FROM spawn_backends WHERE server='hub'") == ["world\t0\t1"]
@@ -467,8 +470,10 @@ def run(args):
         match = client.command("/telehop spawn delete staff-room", r"/telehop spawn delete staff-room ([0-9a-f-]{36})")
         client.command("/telehop spawn delete staff-room " + match[1], "Deleted staff-room")
         client.command("/spawn staff-room", "destination is unavailable")
-        delegated_staff(stack, root, ports[0], client, survival)
+        guest = delegated_staff(stack, root, ports[0], client, survival)
         menu_travel(root, client, hub, survival)
+        from void_rescue import check as check_void_rescue
+        check_void_rescue(root, client, guest, hub, survival, assert_entity_values)
         if args.proxy == "velocity-3.5":
             from homes import check
             folder = root / "homes-member"

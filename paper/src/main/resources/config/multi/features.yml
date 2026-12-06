@@ -24,6 +24,12 @@ features:
   # Random respawn on standalone and non-hub servers has its own switch below.
   hub-respawn: true
 
+  # Place ordinary arrivals on the configured hub at its saved default before travel commands run.
+  hub-spawn: false
+
+  # Rescue permitted players when they take void damage in a listed world.
+  void-rescue: false
+
   # /rtp - random teleport with region/dimension picker
   rtp: true
 

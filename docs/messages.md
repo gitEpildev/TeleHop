@@ -115,6 +115,10 @@ See the [bundled English file](../paper/src/main/resources/languages/en.yml) for
 ### Spawn
 - `spawn-sent` - After `/spawn`.
 
+### Void rescue
+
+`void-rescue-failed` is shown when TeleHop cannot place the player at the configured hub. All six bundled languages include it.
+
 ### RTP
 - `rtp-opening` - GUI opened.
 - `rtp-searching` - Looking for safe spot.

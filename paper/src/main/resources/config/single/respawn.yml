@@ -32,3 +32,9 @@ random-respawn:
   # will use the default respawn logic instead.
   # To match a prefix, add a trailing * to your own world name pattern.
   excluded-worlds: []
+
+# Void rescue
+# Enable features.void-rescue in features.yml. List the exact loaded world names or namespaced
+# world keys where players with telehop.void.rescue should return to the configured hub.
+void-rescue:
+  worlds: []

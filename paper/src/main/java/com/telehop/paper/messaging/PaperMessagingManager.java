@@ -31,6 +31,8 @@ public class PaperMessagingManager implements PluginMessageListener {
     public interface PacketHandler {
         void handle(NetworkPacket packet, Player carrier);
 
+        default boolean handleRescue(NetworkPacket packet, Player carrier) { return false; }
+
         default CompletableFuture<Boolean> handleVariant(NetworkPacket packet, Player carrier) {
             return CompletableFuture.completedFuture(false);
         }
@@ -101,11 +103,17 @@ public class PaperMessagingManager implements PluginMessageListener {
         boolean probe = packet.getType() == PacketType.PING && (packet.supportsSpawns() || packet.supportsVariants());
         boolean arrival = packet.getType() == PacketType.NAMED_SPAWN_ARRIVAL;
         boolean variant = packet.getType() == PacketType.VARIANT_ARRIVAL;
-        if ((probe || arrival || variant) && (!"velocity".equalsIgnoreCase(packet.getOriginServer())
+        boolean rescue = packet.getType() == PacketType.VOID_RESCUE_ARRIVAL;
+        if ((rescue || probe || arrival || variant) && (!"velocity".equalsIgnoreCase(packet.getOriginServer())
                 || !serverName.get().equalsIgnoreCase(packet.getTargetServer())
                 || !player.getUniqueId().toString().equals(packet.get("uuid")))) return;
         if (!requestBroker.handleIncoming(packet, dedupeWindowMs, player) || handler == null) return;
         Bukkit.getScheduler().runTask(plugin, () -> {
+            if (rescue) {
+                boolean placed = Bukkit.getPlayer(player.getUniqueId()) == player && handler.handleRescue(packet, player);
+                send(player, NetworkPacket.response(packet, placed, null));
+                return;
+            }
             if (probe || arrival) {
                 NetworkPacket reply = NetworkPacket.response(packet, true, null);
                 if (probe) reply.put("capability", packet.get("capability"));

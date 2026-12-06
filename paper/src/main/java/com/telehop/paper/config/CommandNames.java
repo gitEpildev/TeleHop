@@ -96,8 +96,10 @@ public final class CommandNames {
             var variants = new LinkedHashMap<String, TravelVariant>();
             Path directory = data.resolve("commands");
             if (Files.isSymbolicLink(directory)) throw new IllegalArgumentException("Expected a command directory inside TeleHop");
-            var rtp = new RtpPolicy(read(new File(profile, "rtp.yml")), settings,
-                    () -> plugin.getServer().getWorlds().stream().map(org.bukkit.World::getName).toList());
+            var rtpFile = read(new File(profile, "rtp.yml"));
+            PaperProfiles.completeRtpMenuDefaults(rtpFile, plugin);
+            var rtp = new RtpPolicy(rtpFile, settings,
+                    () -> plugin.getServer().getWorlds());
             for (String group : GROUPS) {
                 String name = group + ".yml";
                 var template = new YamlConfiguration();

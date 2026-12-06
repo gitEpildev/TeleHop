@@ -64,6 +64,8 @@ import com.telehop.paper.config.StorageManager;
 import com.telehop.paper.handler.PacketHandler;
 import com.telehop.paper.listener.PaperPlayerListener;
 import com.telehop.paper.listener.RespawnListener;
+import com.telehop.paper.listener.VoidRescueListener;
+import com.telehop.paper.service.VoidRescueService;
 import com.telehop.paper.messaging.PaperMessagingManager;
 import com.telehop.paper.service.AuditLogger;
 import com.telehop.paper.service.BackLocationManager;
@@ -165,6 +167,8 @@ public final class Bootstrap {
         messaging.setHandler(new PacketHandler(plugin, reg));
         reg.setMessaging(messaging);
 
+        reg.setVoidRescue(new VoidRescueService(plugin));
+        plugin.getServer().getPluginManager().registerEvents(new VoidRescueListener(reg.voidRescue()), plugin);
         plugin.getServer().getPluginManager().registerEvents(new PaperPlayerListener(plugin), plugin);
         plugin.getServer().getPluginManager().registerEvents(
                 new RespawnListener(plugin, reg.randomRespawnManager(), reg.randomRespawnService()), plugin);

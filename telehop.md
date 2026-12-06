@@ -6,9 +6,11 @@ TeleHop supports **single-proxy and multi-proxy Velocity networks**. Use homes, 
 
 [Downloads](https://modrinth.com/plugin/telehop/versions) · [GitHub](https://github.com/gitEpildev/TeleHop) · [Documentation](https://github.com/gitEpildev/TeleHop/tree/main/docs) · [Setup](https://github.com/gitEpildev/TeleHop/blob/main/docs/setup.md) · [Commands](https://github.com/gitEpildev/TeleHop/blob/main/docs/commands.md) · [Permissions](https://github.com/gitEpildev/TeleHop/blob/main/docs/permissions.md) · [Configuration](https://github.com/gitEpildev/TeleHop/blob/main/docs/configuration.md) · [Multi-proxy setup](https://github.com/gitEpildev/TeleHop/blob/main/docs/multi-proxy.md) · [Report an issue](https://github.com/gitEpildev/TeleHop/issues) · [Support Discord](https://discord.gg/E8kpxdGbxn)
 
-## ✨ What changes in 4.1.2
+## ✨ New in 4.2.0
 
-Named spawns retain their saved facing direction when MariaDB returns a decimal yaw or pitch. A coordinate or angle saved as `-0.0` also works when the database returns `0.0`. Existing destinations work locally and across registered backends without recreating them.
+Choose where players can be rescued from the void. On a source backend, enable `features.void-rescue`, list its worlds under `void-rescue.worlds` in the active `respawn.yml` and grant `telehop.void.rescue`. The first void damage sends the player to the configured hub's default in `storage.yml`. Grant `telehop.void.override` as well to retain inventory, armour and off-hand items on a void death in those worlds.
+
+Enable `features.hub-spawn` on the hub for ordinary joins. Set the landing point there with `/telehop spawn setdefault`. If a lobby plugin sends players to spawn on join, turn off its join teleport when TeleHop manages arrivals. A cross-server `/tp <player>` can then finish at the target player. Death respawn has its own `features.hub-respawn` switch. Join placement and void rescue both start disabled. [Hub and void setup](https://github.com/gitEpildev/TeleHop/blob/main/docs/spawns.md)
 
 ## Deployment profiles
 
@@ -59,7 +61,7 @@ Save this in `plugins/TeleHop/config/<profile>/spawns.yml` and run `/telehop rel
 
 Use `/spawn` for the configured hub, or `/spawn <name>` for a named destination. Regional routing uses the player’s current backend. For example, backends in your EU group can share `lobby-eu` and backends in your US group can share `lobby-usa`. You choose the group membership and hub names.
 
-Open `/rtp` to pick a region and dimension. The menu can show a live, colour-coded ping estimate. Selecting a destination starts the cooldown and safe-landing search. A pending trip prevents repeated clicks from stacking warmups. Enable the centred countdown and movement cancellation in your configuration.
+Open `/rtp` to pick a region and dimension. Multi-proxy setups can use the EU and USA starter routes or supply their own regions, menu size and colours in YAML. Existing installations keep their current RTP selection until the owner enables automatic regional locations. The region picker centres the available choices and spreads larger lists across rows and pages. The standard choices are a grass block with a dark to light green Overworld label, netherrack with a fire-red to orange Nether label, and End stone with a purple to dark blue The End label. The menu can show a live, colour-coded ping estimate. Selecting a destination starts the cooldown and safe-landing search. A pending trip prevents repeated clicks from stacking warmups. Enable the centred countdown and movement cancellation in your configuration.
 
 ### Teleport requests and return travel
 
@@ -210,6 +212,15 @@ Granted to everyone by default.
 | `telehop.lastlocation` | Return to your saved logout location. |
 | `telehop.hub` | Use the global hub command when `features.hub` is enabled on this backend. |
 | `telehop.spawn.named` | Choose a named spawn with `/spawn <name>`. Requires `telehop.spawn` and destination access. |
+
+### Void rescue permissions
+
+Grant these on the backend where the player falls. Both default to false, including for operators.
+
+| Permission | Purpose |
+|---|---|
+| `telehop.void.rescue` | Allow automatic void rescue in configured worlds. Off by default. |
+| `telehop.void.override` | With the rescue permission, keep inventory on void death in a configured world. Off by default. |
 
 ### Operator permissions
 
@@ -413,7 +424,7 @@ Back up the shared database, both installed JARs and each instance's TeleHop fol
 | 2.3.x | Keep your saved spawn, homes, warps and aliases. Test ordinary `/spawn` through each entry proxy before enabling custom routes. Then test a named destination locally and from another backend. |
 | 3.0.0 | Paper imports the previous hub command setting into `features.hub`, fills in missing feature and command entries and retains custom aliases. Restart Paper after changing the switch. |
 | 3.0.1 | Stop the instance, install the V4 JAR and start it once. Confirm the profile, grouped command files, database settings and saved destinations. Follow the migration log for recovery. |
-| 4.0.x or 4.1.x | Check a named spawn with decimal angles from its owning backend and through each proxy. Confirm that bare `/spawn` uses the intended route and `/hub` uses the global hub. |
+| 4.0.x or 4.1.x | Check a named spawn with decimal angles from its owning backend and through each proxy. Confirm that bare `/spawn` uses the intended route and `/hub` uses the global hub. For 4.2.0, check the new opt-in switches and world list before granting void permissions. |
 
 ## 🧪 Building from source
 

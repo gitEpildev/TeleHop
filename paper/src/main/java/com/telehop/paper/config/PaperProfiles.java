@@ -17,6 +17,13 @@ import java.util.UUID;
 
 /** Installs or upgrades only the selected backend profile. Player storage remains shared. */
 public final class PaperProfiles {
+    static final String REGION_MENU = "rtp.gui.region-menu.";
+    private static final List<String> REGION_SETTINGS = List.of("spaced-up-to", "location-count", "default-item.name", "default-item.material", "location-items");
+    static final String USE_NETWORK_LOCATIONS = REGION_MENU + "use-network-locations";
+    static final String REGION_SPACING = "rtp.gui.region-menu.spaced-up-to";
+    private static final String DIMENSION_DEFAULTS = "rtp.gui.dimension-defaults.";
+    private static final List<String> STANDARD_DIMENSIONS = List.of("overworld", "nether", "end");
+    private static final List<String> ICON_FIELDS = List.of("material", "name");
     private static final List<String> SINGLE_FILES = List.of("general.yml", "features.yml", "teleport.yml", "tpa.yml",
             "rtp.yml", "home.yml", "spawns.yml", "respawn.yml");
     private static final List<String> NETWORK_FILES = java.util.stream.Stream.concat(SINGLE_FILES.stream(),
@@ -56,6 +63,10 @@ public final class PaperProfiles {
                 Path profile = selected.profileDirectory(data);
                 needsRepair = files(selected.mode()).stream().anyMatch(name -> !Files.isRegularFile(profile.resolve(name)))
                         || !yaml(profile.resolve("features.yml")).contains("features.hub-respawn")
+                        || !yaml(profile.resolve("features.yml")).contains("features.hub-spawn")
+                        || !yaml(profile.resolve("features.yml")).contains("features.void-rescue")
+                        || !yaml(profile.resolve("respawn.yml")).contains("void-rescue.worlds")
+                        || missingRtpMenuDefaults(yaml(profile.resolve("rtp.yml")))
                         || CommandNames.incomplete(data)
                         || LanguageFiles.incomplete(plugin, data)
                         || !Files.isRegularFile(data.resolve("config/database.yml")) || ConfigMigrator.needsGuideUpdate(data)
@@ -116,6 +127,9 @@ public final class PaperProfiles {
         if (Files.notExists(database)) Files.writeString(database, resource(plugin, "config/database.yml"));
         ConfigMigrator.refreshBundledGuide(plugin, data);
         boolean newGeneral = Files.notExists(active.resolve("general.yml")) && (!first || !Files.exists(legacy.resolve("general.yml")));
+        Path rtpFile = active.resolve("rtp.yml");
+        boolean repairingMissingRtp = Files.notExists(rtpFile) && Files.notExists(legacy.resolve("rtp.yml"))
+                && (!first || Files.isRegularFile(legacy.resolve("general.yml")));
         for (String name : files(config.mode())) {
             if (Files.exists(active.resolve(name))) continue;
             Path old = legacy.resolve(name);
@@ -134,6 +148,9 @@ public final class PaperProfiles {
                 Files.writeString(active.resolve(name), resource(plugin, template(config.mode(), name)));
             }
         }
+        var rtp = yaml(rtpFile);
+        if (repairingMissingRtp) rtp.set(USE_NETWORK_LOCATIONS, false);
+        if (completeRtpMenuDefaults(rtp, plugin) || repairingMissingRtp) rtp.save(rtpFile.toFile());
         YamlConfiguration general = yaml(active.resolve("general.yml"));
         for (String field : List.of("messaging", "regions")) {
             String name = field + ".yml";
@@ -192,6 +209,17 @@ public final class PaperProfiles {
             if (routes.getConfigurationSection("hub-command").getKeys(false).isEmpty()) routes.set("hub-command", null);
             routes.save(spawn.toFile());
         }
+        Path respawnFile = active.resolve("respawn.yml");
+        var respawn = yaml(respawnFile);
+        if (!respawn.contains("void-rescue") || (respawn.isConfigurationSection("void-rescue")
+                && !respawn.contains("void-rescue.worlds"))) {
+            boolean newSection = !respawn.contains("void-rescue");
+            var defaults = new YamlConfiguration();
+            defaults.loadFromString(resource(plugin, template(config.mode(), "respawn.yml")));
+            respawn.set("void-rescue.worlds", defaults.getStringList("void-rescue.worlds"));
+            if (newSection) respawn.setComments("void-rescue", defaults.getComments("void-rescue"));
+            respawn.save(respawnFile.toFile());
+        }
         SpawnRoutes.parse(routes);
         if (first) installInactiveDefaults(data, plugin, config);
         return config;
@@ -216,27 +244,51 @@ public final class PaperProfiles {
         yaml.save(selector.toFile());
     }
 
+    private static boolean missingRtpMenuDefaults(YamlConfiguration yaml) {
+        return !yaml.contains(USE_NETWORK_LOCATIONS) || REGION_SETTINGS.stream().anyMatch(key -> !yaml.contains(REGION_MENU + key)) || STANDARD_DIMENSIONS.stream().anyMatch(id -> ICON_FIELDS.stream()
+                .anyMatch(field -> !yaml.contains(DIMENSION_DEFAULTS + id + "." + field)));
+    }
+
+    /** Fill missing menu settings from the packaged YAML while preserving operator overrides. */
+    static boolean completeRtpMenuDefaults(YamlConfiguration yaml, JavaPlugin plugin)
+            throws IOException, org.bukkit.configuration.InvalidConfigurationException {
+        for (String parent : List.of("rtp", "rtp.gui", "rtp.gui.region-menu", REGION_MENU + "default-item", REGION_MENU + "location-items", "rtp.gui.dimension-defaults")) TravelVariant.optionalSection(yaml, parent);
+        var defaults = new YamlConfiguration();
+        boolean missing = missingRtpMenuDefaults(yaml);
+        if (missing) defaults.loadFromString(resource(plugin, "config/single/rtp.yml"));
+        if (!yaml.contains(USE_NETWORK_LOCATIONS)) {
+            // Older catalogues used only explicitly configured RTP regions, even behind several proxies.
+            yaml.set(USE_NETWORK_LOCATIONS, false);
+            yaml.setComments(USE_NETWORK_LOCATIONS, defaults.getComments(USE_NETWORK_LOCATIONS));
+        }
+        for (String key : REGION_SETTINGS) {
+            String path = REGION_MENU + key;
+            if (!yaml.contains(path)) {
+                yaml.set(path, defaults.get(path));
+                yaml.setComments(path, defaults.getComments(path));
+            }
+        }
+        for (String id : STANDARD_DIMENSIONS) {
+            TravelVariant.optionalSection(yaml, DIMENSION_DEFAULTS + id);
+            for (String field : ICON_FIELDS) {
+                String key = DIMENSION_DEFAULTS + id + "." + field;
+                if (!yaml.contains(key)) yaml.set(key, defaults.getString(key));
+                if (!yaml.isString(key) || yaml.getString(key).isBlank())
+                    throw new IllegalArgumentException("rtp.yml: " + key + " must be a non-empty string");
+            }
+        }
+        return missing;
+    }
+
     /** Persist the old implicit selectors before switching to V4 loaded-world discovery. */
     private static void preserveLegacyRtp(Path file) throws IOException {
         var yaml = yaml(file);
-        boolean changed = false;
-        if (!yaml.contains("rtp.dimensions")) {
-            yaml.set("rtp.dimensions.overworld", "world");
-            yaml.set("rtp.dimensions.nether", "world_nether");
-            yaml.set("rtp.dimensions.end", "world_the_end");
-            if (!yaml.contains("rtp.default-dimension")) yaml.set("rtp.default-dimension", "overworld");
-            changed = true;
-        }
-        if (!yaml.contains("rtp.gui.dimension-items")) {
-            var materials = Map.of("overworld", "GRASS_BLOCK", "nether", "NETHERRACK", "end", "END_STONE");
-            for (String id : List.of("overworld", "nether", "end")) {
-                if (yaml.contains("rtp.dimensions." + id)) {
-                    yaml.set("rtp.gui.dimension-items." + id + ".material", materials.get(id));
-                    changed = true;
-                }
-            }
-        }
-        if (changed) yaml.save(file.toFile());
+        if (yaml.contains("rtp.dimensions")) return;
+        yaml.set("rtp.dimensions.overworld", "world");
+        yaml.set("rtp.dimensions.nether", "world_nether");
+        yaml.set("rtp.dimensions.end", "world_the_end");
+        if (!yaml.contains("rtp.default-dimension")) yaml.set("rtp.default-dimension", "overworld");
+        yaml.save(file.toFile());
     }
 
     private static String defaultIdentity(JavaPlugin plugin) {

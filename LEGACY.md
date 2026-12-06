@@ -1,6 +1,6 @@
 # Upgrading an existing TeleHop network
 
-Use the notes for your installed version and each later section up to your target. The headings describe when a change was introduced. For a direct upgrade to 3.0.1, install the matching 3.0.1 JARs and follow the intervening sections for the settings that changed. [Current installation requirements](README.md#installation) · [Release history](CHANGELOG.md)
+Use the notes for your installed version and each later section up to your target. The headings describe when a change was introduced. For a direct upgrade, install the matching JARs for your target version and follow the intervening sections for changes to settings, permissions and storage. [Current installation requirements](README.md#installation) · [Release history](CHANGELOG.md)
 
 ## Before the upgrade
 
@@ -17,6 +17,8 @@ Early 1.x installations used a single Paper configuration file. Later 1.x instal
 - If startup reports duplicate home names, stop and inspect that owner’s rows in the backup and the partially migrated table. Their numbered slots and original primary key are retained. Give conflicting names distinct values with the network stopped, then restart and compare the rows.
 - Open `/home` with an existing account and visit a migrated location. Compare the home count and sample row with your backup. The default home permission grants one slot. Grant `telehop.homes.2` through `telehop.homes.10` to the ranks that should have more, subject to the configured limit in `config/home.yml`.
 - Preserve `storage.yml` when present. Check the ordinary backend spawn before adding named destinations.
+
+The 1.0.2 random-respawn bypass permission, `telehop.respawn.bypass`, was retired in the 2.0 line. On current releases, use the backend feature switch, bed and anchor settings or world exclusions to control random respawn. The two void-rescue permissions added in 4.2 apply only to void damage.
 
 ## From 2.0.x
 
@@ -54,8 +56,20 @@ Install matching 3.0.1 builds. Paper adds missing entries to the existing `comma
 
 Stop the network and save a consistent database and configuration backup. Install both matching builds. Start one backend and proxy first, verify their selected profiles, then start the remaining instances. Use the new group files in `commands/` for future edits. Additional commands require a V4 proxy and V4 destination. [Migration and recovery](docs/migration.md) · [Active configuration](docs/configuration.md)
 
+## From 4.0.0 through 4.1.2
+
+| Release | What to check during an upgrade |
+|---|---|
+| 4.1.0 | Homes gained pagination and named completion. Keep existing saved homes. Check `telehop.homes.<number>`, `telehop.homes.unlimited` and any `homes.creation-cap` before changing a player's allowance. |
+| 4.1.1 | To delegate death respawn to another lobby plugin, set `features.hub-respawn: false` in the active profile. The separate spawn command can remain enabled. |
+| 4.1.2 | Existing named spawns with decimal facing angles work with their stored coordinates. Keep the saved destinations and database. |
+
 ## Returning to the previous release
 
 Stop the upgraded instances and keep a copy of their logs. Restore the previous JARs, configuration folders and matching database backup together, then start the proxies and backends. A database restore returns player data to the backup time. Check a saved home and the normal spawn route before reopening the network.
 
 TeleHop 2.3.0 rejects unknown entries in `config/commands.yml`, including the newer `hub` entry. When restoring 2.3.0, use its saved command file and check the Paper log for TeleHop's `Startup complete!` message before testing `/spawn`.
+
+## From 4.1.x to 4.2.0
+
+Upgrade every proxy and backend together and retain each backend's saved spawn. The new join and void switches start disabled. Upgrading an existing RTP profile keeps its previous menu. Enable automatic regional locations explicitly when wanted. [Profile keys, validation and rollback](docs/migration.md#upgrading-from-41x-to-420)

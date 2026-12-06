@@ -24,7 +24,14 @@ public class PaperPlayerListener implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        plugin.services().teleportService().executePendingTeleport(event.getPlayer());
+        var player = event.getPlayer();
+        var settings = plugin.settings();
+        if (settings.isFeatureEnabled("hub-spawn") && settings.serverName().equalsIgnoreCase(settings.hubServer())) {
+            // Apply the join default synchronously, before queued player or coordinate travel.
+            Location spawn = plugin.services().storageManager().spawn(false);
+            if (spawn != null && player.teleport(spawn)) player.setFallDistance(0);
+        }
+        plugin.services().teleportService().executePendingTeleport(player);
         NetworkPacket packet = NetworkPacket.request(PacketType.PLAYER_SERVER_UPDATE, plugin.settings().serverName(), "velocity");
         packet.put("uuid", event.getPlayer().getUniqueId().toString());
         packet.put("server", plugin.settings().serverName());

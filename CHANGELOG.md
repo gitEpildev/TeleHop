@@ -5,6 +5,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## [4.2.0] - 2026-12-06
+
+### Added
+
+- Multi-proxy networks can show enabled routes in the RTP menu. Fresh regional profiles include EU and USA. The location count, menu title, gradient labels and blocks are editable in YAML. Existing explicit RTP catalogues take precedence. Upgraded profiles keep their previous RTP selection until the owner enables topology routes.
+- The RTP region picker now centres the regions each player can see in YAML order. Small groups have space between icons, and larger lists share balanced rows or pages. The spacing is configurable in `rtp.yml`.
+- The RTP picker uses a dark to light green `Overworld` label on a grass block, a fire-red to orange `Nether` label on `NETHERRACK`, and a purple to dark blue `The End` label on End stone. Upgrades fill missing display settings and preserve custom names, materials and lore.
+- The new `features.hub-spawn` switch places ordinary hub arrivals at the saved default before TeleHop completes an explicit trip. Hub respawn after death retains its separate switch.
+- Administrators can enable `features.void-rescue` and list the source worlds in `void-rescue.worlds`. On the first void damage, players with `telehop.void.rescue` are sent to the configured hub's saved default in `storage.yml`.
+- Players who also have `telehop.void.override` keep their inventory, armour and off-hand items if they die from void damage in a listed world. Experience follows the server's normal death rules. Both permissions and the feature are off by default.
+
+### Fixed
+
+- Release preparation now uses the preceding release tag when a branch has the same name. Generated notes use the correct commit range.
+
+### Upgrade
+
+- Install matching backend and Velocity files. Automatic migration adds the new settings to the active configuration. Existing spawns, death settings and inventories keep their current values.
+
 ## [4.1.2] - 2026-12-06
 
 ### Fixed

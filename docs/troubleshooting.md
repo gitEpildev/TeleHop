@@ -36,6 +36,14 @@ features:
 
 Keep the other feature settings in that file. Run `/telehop config validate`, then `/telehop reload config`. Use the configured spawn command to check its destination, then test a death with the same player to confirm that the lobby plugin selects the respawn location. Changing these switches preserves your saved spawn, command aliases and player data.
 
+## A player using cross-server /tp lands at the lobby spawn
+
+Check whether another plugin teleports the player after the destination backend's join event. Try the trip with that plugin's join teleport disabled and the target standing away from spawn. To let TeleHop handle ordinary arrivals, enable `features.hub-spawn` on the configured hub. TeleHop places ordinary arrivals before completing its own explicit trips. A later teleport by another plugin can still move the player.
+
+## A player takes void damage without being rescued
+
+On the source backend, check the active profile, `features.void-rescue`, the exact loaded world name in `void-rescue.worlds` and the player's effective `telehop.void.rescue` grant in that world. On the destination, check `hub-server`, the world in `storage.yml` and reachability through the player's proxy. Rescue starts on actual void damage. Ordinary falling damage uses the server's usual behaviour. Check both rescue permissions when diagnosing inventory loss on a void death. [Void rescue setup](spawns.md#rescue-players-from-the-void)
+
 ## A player cannot set or use a warp
 
 - `/setwarp` requires `telehop.admin.warps.set` and `/delwarp` requires `telehop.admin.warps.delete`.

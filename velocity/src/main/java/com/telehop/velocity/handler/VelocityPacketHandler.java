@@ -29,6 +29,7 @@ import java.util.UUID;
 public final class VelocityPacketHandler implements VelocityMessagingManager.PacketHandler {
     private static final String FORWARDED_KEY = "_forwarded";
 
+    private final java.util.concurrent.ConcurrentMap<UUID, String> voidFalls = new java.util.concurrent.ConcurrentHashMap<>();
     private final Object pluginInstance;
     private final ProxyServer proxy;
     private final Logger logger;
@@ -44,7 +45,11 @@ public final class VelocityPacketHandler implements VelocityMessagingManager.Pac
 
     @Override
     public void handle(NetworkPacket packet, ServerConnection carrier) {
-        if (packet.getType() == PacketType.NAMED_SPAWN_TRANSFER || packet.getType() == PacketType.VARIANT_TRANSFER) {
+        if (packet.getType() == PacketType.VOID_RESCUE_CANCEL) {
+            voidFalls.remove(carrier.getPlayer().getUniqueId(), packet.get("fallId"));
+        } else if (packet.getType() == PacketType.VOID_RESCUE_TRANSFER) {
+            rescueTransfer(packet, carrier);
+        } else if (packet.getType() == PacketType.NAMED_SPAWN_TRANSFER || packet.getType() == PacketType.VARIANT_TRANSFER) {
             boundTransfer(packet, carrier);
         } else {
             handle(packet);
@@ -235,6 +240,37 @@ public final class VelocityPacketHandler implements VelocityMessagingManager.Pac
                 .reduce((a, b) -> a + "," + b)
                 .orElse("");
         bridge().sendPlayerListResponse(correlationId, names);
+    }
+
+    private void rescueTransfer(NetworkPacket packet, ServerConnection origin) {
+        var player = origin.getPlayer();
+        var id = player.getUniqueId();
+        var fall = packet.get("fallId");
+        long started = Long.parseLong(packet.get("startedAt"));
+        var target = proxy.getServer(packet.get("targetServer")).orElse(null);
+        boolean accepted = target != null && com.telehop.common.NetworkConstants.activeVoidRescue(started, System.currentTimeMillis());
+        if (!services.messaging().send(origin, NetworkPacket.response(packet, accepted, null)) || !accepted) return;
+        voidFalls.put(id, fall);
+        proxy.getScheduler().buildTask(pluginInstance, () -> voidFalls.remove(id, fall))
+                .delay(Duration.ofMillis(com.telehop.common.NetworkConstants.VOID_RESCUE_WINDOW_MS)).schedule();
+        var error = Component.text(packet.getOrDefault("errorText", ""), NamedTextColor.RED);
+        player.createConnectionRequest(target).connect().whenComplete((result, failure) -> {
+            if (failure != null || !result.isSuccessful()) {
+                if (voidFalls.remove(id, fall) && player.getCurrentServer().orElse(null) == origin) player.sendMessage(error);
+                return;
+            }
+            var joined = player.getCurrentServer().orElse(null);
+            proxy.getScheduler().buildTask(pluginInstance, () -> {
+                if (!voidFalls.remove(id, fall) || joined == null || !joined.getServerInfo().getName().equalsIgnoreCase(target.getServerInfo().getName())
+                        || player.getCurrentServer().orElse(null) != joined
+                        || !com.telehop.common.NetworkConstants.activeVoidRescue(started, System.currentTimeMillis())) return;
+                var arrival = NetworkPacket.request(PacketType.VOID_RESCUE_ARRIVAL, "velocity", target.getServerInfo().getName());
+                packet.getPayload().forEach(arrival::put);
+                services.messaging().request(joined, arrival).whenComplete((reply, problem) -> {
+                    if ((problem != null || !reply.isSuccess()) && player.getCurrentServer().orElse(null) == joined) player.sendMessage(error);
+                });
+            }).delay(Duration.ofMillis(250)).schedule();
+        });
     }
 
     private void boundTransfer(NetworkPacket packet, ServerConnection origin) {

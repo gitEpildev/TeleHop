@@ -42,7 +42,10 @@ def previous_release(version):
     tag = "v" + version
     tags = git("tag", "--merged", "HEAD", "--sort=-version:refname").splitlines()
     candidates = [t for t in tags if t != tag and t.startswith("v") and VERSION.fullmatch(t[1:])]
-    return git("describe", "--tags", "--abbrev=0", *["--match=" + t for t in candidates]) if candidates else BASELINE
+    if not candidates:
+        return BASELINE
+    tag = git("describe", "--tags", "--abbrev=0", *["--match=" + t for t in candidates])
+    return "refs/tags/" + tag
 
 
 def notes(version):

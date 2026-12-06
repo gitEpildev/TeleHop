@@ -5,6 +5,7 @@ import com.telehop.paper.platform.PlatformText;
 import com.telehop.paper.service.PingService;
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import com.telehop.paper.config.RtpPolicy;
@@ -21,6 +22,9 @@ import java.util.function.BiConsumer;
 import java.util.function.IntConsumer;
 
 public class RtpGui {
+    // Bukkit item metadata accepts RGB as a sequence of legacy hex codes.
+    private static final LegacyComponentSerializer ITEM_NAME = LegacyComponentSerializer.builder()
+            .character(LegacyComponentSerializer.SECTION_CHAR).hexColors().useUnusualXRepeatedCharacterHexFormat().build();
     private final NetworkPaperPlugin plugin;
     private final BiConsumer<String, String> selectionConsumer;
 
@@ -64,13 +68,14 @@ public class RtpGui {
         int rows = page.rows();
         Gui gui = Gui.gui().title(plugin.messageService().deserialize(menu.title())).rows(rows).disableAllInteractions().create();
         var entries = new ArrayList<RegionEntry>();
+        var slots = page.regionSlots(policy().regionSpacingLimit());
         for (int index = 0; index < choices.size(); index++) {
             String key = choices.get(index);
             var region = policy().regions().get(key);
             Material material = icon(region.material());
             var lore = new ArrayList<>(region.lore());
             lore.addAll(buildPingLore(player, key));
-            int slot = slot(rows, choices.size(), index);
+            int slot = slots.get(index);
             gui.setItem(slot, ItemBuilder.from(buildItem(material, region.title(), lore)).asGuiItem(click -> openDimension(player, key)));
             entries.add(new RegionEntry(slot, material, region.title(), region.lore(), key));
         }
@@ -94,10 +99,12 @@ public class RtpGui {
             String dimension = choices.get(index);
             var item = policy().dimensionItem(dimension, dimension.isEmpty() ? variant.world() : dimension);
             Material icon = icon(item.material());
+            String title = item.defaultTitleKey() == null ? item.title()
+                    : item.title().replace("<dimension>", plugin.messageService().rawString(item.defaultTitleKey()));
             int slot = slot(rows, choices.size(), index);
             // Keep the last slot available when the menu also contains a back button.
             if (back && slot == rows * 9 - 1) slot = index;
-            gui.setItem(slot, ItemBuilder.from(buildItem(icon, item.title(), item.lore())).asGuiItem(click -> select(player, region, dimension)));
+            gui.setItem(slot, ItemBuilder.from(buildItem(icon, title, item.lore())).asGuiItem(click -> select(player, region, dimension)));
         }
         if (back) {
             gui.setItem(page.paged() ? rows * 9 - 5 : rows * 9 - 1, ItemBuilder.from(buildItem(Material.SPECTRAL_ARROW,
@@ -122,6 +129,29 @@ public class RtpGui {
             int index = Math.clamp(requested, 0, last);
             return new Page(45 * index, Math.min(count, 45 * (index + 1)), 6, index, last);
         }
+        /** Place the visible regions in balanced rows, reserving the footer on paginated menus. */
+        List<Integer> regionSlots(int spacingLimit) {
+            int count = end - start;
+            if (count == 0) return List.of();
+            int width = 9;
+            int usedRows = Math.ceilDiv(count, width);
+            int contentRows = paged() ? rows - 1 : rows;
+            int firstRow = (contentRows - usedRows + 1) / 2;
+            var slots = new ArrayList<Integer>(count);
+            for (int row = 0; row < usedRows; row++) {
+                int items = count / usedRows + (row < count % usedRows ? 1 : 0);
+                int stride = items <= spacingLimit ? 2 : 1;
+                int firstColumn = (width - 1 - (items - 1) * stride) / 2;
+                for (int item = 0; item < items; item++) {
+                    int column = firstColumn + item * stride;
+                    // With an even compact group, leave the centre empty for equal outer margins.
+                    if (stride == 1 && items % 2 == 0 && item >= items / 2) column++;
+                    slots.add((firstRow + row) * width + column);
+                }
+            }
+            return slots;
+        }
+
         boolean paged() { return last > 0; }
     }
 
@@ -218,7 +248,7 @@ public class RtpGui {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName(PlatformText.legacy(plugin.messageService().deserialize(name)));
+            meta.setDisplayName(ITEM_NAME.serialize(plugin.messageService().deserialize(name)));
             if (!loreRaw.isEmpty()) {
                 List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
                 for (String line : loreRaw) {

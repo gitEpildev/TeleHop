@@ -28,6 +28,17 @@ Granted to everyone by default.
 | `telehop.hub` | Use the global hub command when `features.hub` is enabled on this backend. |
 | `telehop.spawn.named` | Choose a named spawn with `/spawn <name>`. Requires `telehop.spawn` and destination access. |
 
+## Void rescue permissions
+
+Grant these on the backend where the player falls. Both default to false, including for operators.
+
+| Permission | Purpose |
+|---|---|
+| `telehop.void.rescue` | Allow automatic void rescue in configured worlds. Off by default. |
+| `telehop.void.override` | With the rescue permission, keep inventory on void death in a configured world. Off by default. |
+
+Hub join placement uses a backend feature switch for ordinary arrivals. Staff who set the saved destination use the existing `telehop.admin.spawn.set`. The RTP picker uses `telehop.rtp` and its optional destination permissions. Changing a displayed label keeps the permission for the configured ID. [World and feature setup](spawns.md#rescue-players-from-the-void) · [RTP setup](rtp.md)
+
 ## Operator permissions
 
 Granted to server operators by default. Grant individual nodes to delegate only the actions a group needs.

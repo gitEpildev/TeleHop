@@ -65,6 +65,9 @@ pwarp-player-not-found: "<red>Gracz <gold><player></gold> nie znaleziony."
 spawn-sent: "<aqua>Teleportacja do spawnu..."
 
 # ── RTP ─────────────────────────────────────────────────────────────────
+rtp-dimension-overworld: "Świat podstawowy"
+rtp-dimension-nether: "Nether"
+rtp-dimension-end: "End"
 rtp-opening: "<aqua>Wybierz region i wymiar."
 rtp-searching: "<gold>Szukanie bezpiecznej lokalizacji..."
 rtp-teleporting: "<green>Teleportacja..."
@@ -272,3 +275,5 @@ command-line: "<gold><id></gold> <gray>|</gray> <aqua><names></aqua>"
 messages-reloaded: "<green>Pliki językowe zostały ponownie wczytane.</green>"
 help-travel-commands: "<gray>  <aqua>/telehop commands list|validate, /telehop reload config|commands|messages</aqua> <dark_gray>- Sprawdź zarejestrowane komendy i ich reguły"
 help-config-tools: "<gray>  <aqua>/telehop config validate, /telehop platform info, /telehop migration status, /telehop diagnostics</aqua> <dark_gray>- Sprawdź konfigurację, platformę i migrację"
+
+void-rescue-failed: "<red>Ratunek z próżni nie mógł dotrzeć do zapisanego punktu odrodzenia.</red>"

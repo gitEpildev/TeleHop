@@ -59,6 +59,7 @@ public record PaperSettings(
         boolean respawnRespectBed,
         boolean respawnRespectAnchor,
         List<String> respawnExcludedWorlds,
+        Set<String> voidRescueWorlds,
         boolean multiProxyEnabled,
         Map<String, RegionConfig> regions,
         boolean networkMessagingEnabled
@@ -106,6 +107,8 @@ public record PaperSettings(
         Map<String, Boolean> features = new LinkedHashMap<>();
         features.put("hub", featuresFile.getBoolean("features.hub", false));
         features.put("spawn", featuresFile.getBoolean("features.spawn", true));
+        features.put("hub-spawn", featuresFile.getBoolean("features.hub-spawn", false));
+        features.put("void-rescue", featuresFile.getBoolean("features.void-rescue", false));
         features.put("hub-respawn", featuresFile.getBoolean("features.hub-respawn", true));
         features.put("rtp", featuresFile.getBoolean("features.rtp", true));
         features.put("tpa", featuresFile.getBoolean("features.tpa", true));
@@ -169,6 +172,7 @@ public record PaperSettings(
                 respawnFile.getBoolean("random-respawn.respect-anchor-spawn", true),
                 Collections.unmodifiableList(new ArrayList<>(
                         respawnFile.getStringList("random-respawn.excluded-worlds"))),
+                voidWorlds(respawnFile),
                 multiProxy,
                 Collections.unmodifiableMap(regionMap),
                 messaging.getBoolean("messaging.network-enabled", true)
@@ -197,6 +201,8 @@ public record PaperSettings(
         Map<String, Boolean> features = new LinkedHashMap<>();
         features.put("hub", cfg.getBoolean("features.hub", false));
         features.put("spawn", cfg.getBoolean("features.spawn", true));
+        features.put("hub-spawn", cfg.getBoolean("features.hub-spawn", false));
+        features.put("void-rescue", cfg.getBoolean("features.void-rescue", false));
         features.put("hub-respawn", cfg.getBoolean("features.hub-respawn", true));
         features.put("rtp", cfg.getBoolean("features.rtp", true));
         features.put("tpa", cfg.getBoolean("features.tpa", true));
@@ -239,9 +245,25 @@ public record PaperSettings(
                 true,
                 true,
                 List.of(),
+                voidWorlds(cfg),
                 false,
                 Map.of(), true
         );
+    }
+
+    static Set<String> voidWorlds(FileConfiguration config) {
+        if (!config.contains("void-rescue")) return Set.of();
+        if (!config.isConfigurationSection("void-rescue") || !config.isList("void-rescue.worlds")) {
+            throw new IllegalArgumentException("respawn.yml: void-rescue.worlds must be a list of world names");
+        }
+        Set<String> worlds = new java.util.HashSet<>();
+        for (Object value : config.getList("void-rescue.worlds", List.of())) {
+            if (!(value instanceof String name) || name.isBlank() || !name.equals(name.strip())) {
+                throw new IllegalArgumentException("respawn.yml: void-rescue.worlds contains an invalid world name");
+            }
+            worlds.add(name);
+        }
+        return Set.copyOf(worlds);
     }
 
     public boolean isHomeBlockedOnCurrentServer() {
@@ -331,6 +353,9 @@ public record PaperSettings(
             if (!(entry.getValue() instanceof Map<?, ?> region)) {
                 throw new IllegalArgumentException(field + " must be a mapping with hub and servers");
             }
+            if (region.containsKey("enabled") && !(region.get("enabled") instanceof Boolean))
+                throw new IllegalArgumentException(field + ".enabled must be true or false");
+            if (Boolean.FALSE.equals(region.get("enabled"))) continue;
             if (!(region.get("hub") instanceof String hub) || hub.isBlank()) {
                 throw new IllegalArgumentException(field + ".hub must be a non-empty backend name");
             }

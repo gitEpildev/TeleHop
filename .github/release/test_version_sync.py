@@ -18,6 +18,19 @@ TARGET = "9.2.0-beta.2"
 
 
 class SyncTests(unittest.TestCase):
+    def test_release_notes_resolve_a_tag_even_when_a_branch_shares_its_name(self):
+        def git(*args):
+            subprocess.run(["git", *args], check=True, capture_output=True)
+        git("init", "-q")
+        git("config", "user.name", "Test")
+        git("config", "user.email", "test@example.invalid")
+        git("commit", "--allow-empty", "-m", "Previous release")
+        git("tag", "v9.1.0")
+        git("commit", "--allow-empty", "-m", "fix: Preserve upgraded menus")
+        git("branch", "v9.1.0")
+        self.assertEqual(prepare.previous_release("9.2.0"), "refs/tags/v9.1.0")
+        self.assertIn("Preserve upgraded menus", prepare.notes("9.2.0"))
+
     def setUp(self):
         stack = self.enterContext(ExitStack())
         work = Path(stack.enter_context(tempfile.TemporaryDirectory()))

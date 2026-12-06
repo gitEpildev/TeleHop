@@ -2,6 +2,8 @@
 
 TeleHop V4 targets Minecraft 1.21.x and the 26.1 generation onwards. The game version identifies the world-storage convention. Runtime probes choose the available platform operations. Later releases must pass the compatibility tests before they are listed for download.
 
+For the local 4.2.0 build, see the [void rescue, hub join and server verification results](releases/4.2.0.md).
+
 For the exact builds, Java versions and player checks exercised with the named-spawn patch, see the [4.1.2 verification matrix](releases/4.1.2.md).
 
 | Target | Status | Evidence |

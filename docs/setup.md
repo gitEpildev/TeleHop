@@ -37,6 +37,10 @@ Place each JAR in the instance's `plugins/` directory. Start each instance once 
 
 On a standalone server the configured worlds must be loaded. For example, use a world's actual name from Multiverse when defining a named spawn. [Configure named spawns](spawns.md)
 
+For a fresh regional setup, configure the region IDs and their Velocity backend names in `regions.yml` for MULTI and CUSTOM, or under `regions` in `general.yml` for SINGLE. The RTP menu follows the deployment mode with `rtp.gui.region-menu.use-network-locations: auto`. Existing profiles upgraded from 4.1.x keep their previous menu until you opt in. [Regions, menu styling and Multiverse overrides](rtp.md#network-locations-and-colours) · [Existing installations](migration.md#upgrading-from-41x-to-420)
+
+For hub joins or void rescue, first stand at the landing point on the global hub and run `/telehop spawn setdefault`. This saves the point in that backend's `storage.yml`. Enable `features.hub-spawn` on the hub for ordinary arrivals. Enable `features.void-rescue` on each source backend and list the exact worlds in its active `respawn.yml`. Grant `telehop.void.rescue` there, with `telehop.void.override` for optional inventory protection. [Hub joins](spawns.md#spawn-on-joining-the-hub) · [Void rescue setup and testing](spawns.md#rescue-players-from-the-void)
+
 ## Step 4 - Connect Velocity
 
 1. Register each backend and its network address in Velocity's own `velocity.toml`.
@@ -49,3 +53,5 @@ On a standalone server the configured worlds must be loaded. For example, use a 
 Start the database, Redis if required, the proxies and the backends. Check the TeleHop startup log on each instance. On each backend run `/telehop config validate` and `/telehop commands list`. Use `/telehop spawn setdefault` in game to record that backend's default spawn. Test `/spawn` from each participating backend and, on multi-proxy networks, from each entry proxy.
 
 Travellers need the permissions appropriate to each command. For example, grant `telehop.warps.3` to a group that may create three personal warps. Grant `telehop.warps.unlimited` for unlimited slots. [Command reference](commands.md) · [Permissions and LuckPerms](permissions.md)
+
+For optional join placement and void rescue, first set the safe default on the configured hub with `/telehop spawn setdefault`. Choose the source worlds and permissions before enabling rescue. [Hub and void setup](spawns.md#rescue-players-from-the-void)

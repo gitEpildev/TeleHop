@@ -65,6 +65,9 @@ pwarp-player-not-found: "<red>Spieler <gold><player></gold> nicht gefunden."
 spawn-sent: "<aqua>Teleportiere zum Spawn..."
 
 # ── RTP ─────────────────────────────────────────────────────────────────
+rtp-dimension-overworld: "Oberwelt"
+rtp-dimension-nether: "Nether"
+rtp-dimension-end: "Das Ende"
 rtp-opening: "<aqua>Wähle eine Region und Dimension."
 rtp-searching: "<gold>Suche nach einem sicheren Ort..."
 rtp-teleporting: "<green>Teleportiere..."
@@ -272,3 +275,5 @@ command-line: "<gold><id></gold> <gray>|</gray> <aqua><names></aqua>"
 messages-reloaded: "<green>Sprachdateien neu geladen.</green>"
 help-travel-commands: "<gray>  <aqua>/telehop commands list|validate, /telehop reload config|commands|messages</aqua> <dark_gray>- Befehlsnamen und Regeln prüfen"
 help-config-tools: "<gray>  <aqua>/telehop config validate, /telehop platform info, /telehop migration status, /telehop diagnostics</aqua> <dark_gray>- Konfiguration, Plattform und Migration prüfen"
+
+void-rescue-failed: "<red>Die Rettung aus der Leere konnte den gespeicherten Spawnpunkt nicht erreichen.</red>"

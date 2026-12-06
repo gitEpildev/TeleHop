@@ -45,13 +45,32 @@ rtp:
     # Set to false to travel directly to its default dimension.
     select-dimension-without-region: true
     region-menu:
+      # Separate small groups with one empty slot. Set 0 to use compact rows throughout (0-5).
+      spaced-up-to: 4
+      # With an empty rtp.regions map, auto follows the profile's multi-proxy setting.
+      # true uses enabled topology regions on any profile. false keeps the existing local choices.
+      # Older profiles without this key receive false on upgrade.
+      use-network-locations: auto
+      # Number of enabled locations to show, in topology order. Set 0 for all.
+      location-count: 2
+      default-item: {material: WHITE_WOOL, name: "<gradient:#C3DCFF:#90A5F7><region></gradient>"}
+      location-items:
+        eu: {material: BLUE_WOOL, name: "<gradient:#639DFF:#B8DCFF>EU</gradient>"}
+        usa: {material: RED_WOOL, name: "<gradient:#F64E54:#FFAD75>USA</gradient>"}
       title: "<dark_purple>Select Region</dark_purple>"
       rows: 3
     dimension-menu:
       title: "<gold>Select Dimension</gold>"
       rows: 3
 
+    # Default icons for the three vanilla dimensions. <dimension> uses the active language.
+    dimension-defaults:
+      overworld: {material: GRASS_BLOCK, name: "<gradient:#268B49:#B4F58C><dimension></gradient>"}
+      nether: {material: NETHERRACK, name: "<gradient:#F43D30:#FFAA35><dimension></gradient>"}
+      end: {material: END_STONE, name: "<gradient:#C986FF:#4856B8><dimension></gradient>"}
+
     # Optional overrides keyed by your own dimension IDs.
+    # Set a material, MiniMessage name or lore independently for each dimension.
     # Example: dimension-items: {depths: {material: STONE, name: Caves, lore: []}}
     dimension-items: {}
 
