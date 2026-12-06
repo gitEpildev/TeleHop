@@ -6,11 +6,15 @@ TeleHop supports **single-proxy and multi-proxy Velocity networks**. Use homes, 
 
 [Downloads](https://modrinth.com/plugin/telehop/versions) · [GitHub](https://github.com/gitEpildev/TeleHop) · [Documentation](https://github.com/gitEpildev/TeleHop/tree/main/docs) · [Setup](https://github.com/gitEpildev/TeleHop/blob/main/docs/setup.md) · [Commands](https://github.com/gitEpildev/TeleHop/blob/main/docs/commands.md) · [Permissions](https://github.com/gitEpildev/TeleHop/blob/main/docs/permissions.md) · [Configuration](https://github.com/gitEpildev/TeleHop/blob/main/docs/configuration.md) · [Multi-proxy setup](https://github.com/gitEpildev/TeleHop/blob/main/docs/multi-proxy.md) · [Report an issue](https://github.com/gitEpildev/TeleHop/issues) · [Support Discord](https://discord.gg/E8kpxdGbxn)
 
-## ✨ New in 4.0.0
+## ✨ What changes in 4.1.2
+
+Named spawns retain their saved facing direction when MariaDB returns a decimal yaw or pitch. A coordinate or angle saved as `-0.0` also works when the database returns `0.0`. Existing destinations work locally and across registered backends without recreating them.
+
+## Deployment profiles
 
 The `telehop-bukkit-<version>.jar` download detects the backend platform on startup, and one proxy JAR covers Velocity 3 and 4. Use the **SINGLE**, **MULTI** or **CUSTOM** deployment profile, rename command roots by category and define your own direct RTP, spawn and hub commands. Existing configuration migrates with a recovery history. Local and destination permissions are checked for additional travel commands. [Platforms and tested versions](https://github.com/gitEpildev/TeleHop/blob/main/docs/platforms.md) · [Configuration and upgrade guide](https://github.com/gitEpildev/TeleHop/blob/main/docs/migration.md)
 
-## Named spawns in 3.0.0
+## Named spawns
 
 Choose your own destinations in `spawns.yml`. Stand where players should arrive, face the direction they should look and run `/telehop spawn set market public`. Players can then use `/spawn market` from any participating backend. For a staff destination, use `/telehop spawn set staff-room restricted` and grant `telehop.spawn.destination.staff-room` to the appropriate group.
 
@@ -65,7 +69,7 @@ Use `/back` for the location before a teleport and `/back death` for the last de
 
 ### 🏠 Named homes
 
-Save a home with `/sethome <name>` or click an available bed in `/home`. A saved bed opens a menu to travel or confirm deletion. Locked beds show which slots are unavailable. Players can have up to ten homes according to their rank and the configured limit. Owners can customise the menu size, bed colours, server and world labels, coordinate visibility and the servers where new homes may be set. Players can visit existing homes from a backend that blocks setting new ones.
+Save a home with `/sethome <name>` or click an available bed in `/home`. A saved bed opens a menu to travel or confirm deletion. Locked beds show which slots are unavailable. Each page holds ten slots. A rank can have any positive whole-number allowance or unlimited homes. Both `/home` and `/homes` suggest existing names and accept a name for direct travel. Owners can customise the menu size, bed colours, server and world labels, coordinate visibility and the servers where new homes may be set. Players can visit existing homes from a backend that blocks setting new ones.
 
 ### 📍 Last logout location
 
@@ -95,7 +99,7 @@ These are the default names. Replace `<arguments>` with your values and omit `[o
 | `/spawn <name>` | Visit a configured destination | `telehop.spawn` and `telehop.spawn.named`, plus access to the destination |
 | `/hub` | Visit the global hub's default spawn when `features.hub` is enabled in `config/<profile>/features.yml` after the backend restarts | `telehop.hub` |
 | `/rtp` | Choose a region and dimension, then travel to a safe random location | `telehop.rtp` |
-| `/home`, `/home <name>` | Open the homes menu or travel directly to a named home | `telehop.homes` |
+| `/home`, `/homes`, `/home <name>`, `/homes <name>` | Open the paginated homes menu or travel directly to a named home. Both commands suggest saved names. | `telehop.homes` |
 | `/sethome <name>` | Save a home at your current location | `telehop.sethome` |
 | `/delhome <name>` | Delete one of your homes | `telehop.delhome` |
 | `/lastlocation` (`/lastloc`, `/backlast`, `/ll`) | Return to your saved logout location | `telehop.lastlocation` |
@@ -267,7 +271,7 @@ Each node defaults to false and is granted through `telehop.admin`. You can also
 
 ### Additional home slots
 
-These nodes default to false. TeleHop uses the highest granted slot count up to `homes.max-slots`. Members receive `telehop.homes.1` by default.
+Members receive `telehop.homes.1` by default. Grant a larger allowance through LuckPerms. Each page holds ten slots. A positive `homes.creation-cap` in the active profile's `home.yml` caps new homes for every rank.
 
 | Permission | Purpose |
 |---|---|
@@ -280,6 +284,8 @@ These nodes default to false. TeleHop uses the highest granted slot count up to 
 | `telehop.homes.8` | Allow up to 8 homes. |
 | `telehop.homes.9` | Allow up to 9 homes. |
 | `telehop.homes.10` | Allow up to 10 homes. |
+| `telehop.homes.<number>` | Allow any positive whole-number count, such as 20 or 50. The highest grant applies. |
+| `telehop.homes.unlimited` | Allow unlimited homes, subject to the configured creation cap. |
 
 ### Permissions generated from your configuration
 
@@ -396,7 +402,7 @@ TeleHop includes English, Dutch, German, Spanish, Simplified Chinese and Polish 
 
 ## 🔄 Updating an existing network
 
-Back up the shared database, both installed JARs and each instance's TeleHop folder. Install matching 4.0.0 builds across the network. Follow the checks for your installed version and each subsequent upgrade. [Full upgrade and recovery guide](https://github.com/gitEpildev/TeleHop/blob/main/LEGACY.md) · [Changelog](https://github.com/gitEpildev/TeleHop/blob/main/CHANGELOG.md)
+Back up the shared database, both installed JARs and each instance's TeleHop folder. Install backend and Velocity files from the same release across the network. Follow the checks for your installed version and each subsequent upgrade. [Full upgrade and recovery guide](https://github.com/gitEpildev/TeleHop/blob/main/LEGACY.md) · [Changelog](https://github.com/gitEpildev/TeleHop/blob/main/CHANGELOG.md)
 
 | Upgrading from | What to check |
 |---|---|
@@ -407,6 +413,7 @@ Back up the shared database, both installed JARs and each instance's TeleHop fol
 | 2.3.x | Keep your saved spawn, homes, warps and aliases. Test ordinary `/spawn` through each entry proxy before enabling custom routes. Then test a named destination locally and from another backend. |
 | 3.0.0 | Paper imports the previous hub command setting into `features.hub`, fills in missing feature and command entries and retains custom aliases. Restart Paper after changing the switch. |
 | 3.0.1 | Stop the instance, install the V4 JAR and start it once. Confirm the profile, grouped command files, database settings and saved destinations. Follow the migration log for recovery. |
+| 4.0.x or 4.1.x | Check a named spawn with decimal angles from its owning backend and through each proxy. Confirm that bare `/spawn` uses the intended route and `/hub` uses the global hub. |
 
 ## 🧪 Building from source
 

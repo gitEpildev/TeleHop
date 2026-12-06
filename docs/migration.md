@@ -4,6 +4,10 @@ On each stopped backend, move the previous `telehop-paper-*.jar` out of `plugins
 
 Stop player traffic, back up the shared database and retain each instance's plugin JAR and data folder. Upgrade the Velocity proxies first, then each backend. Complete the upgrade before enabling command variants or depending on V4 permission checks across servers. A production rollback needs the JAR, configuration and database backup from the same deployment.
 
+## Upgrading from 4.1.1 to 4.1.2
+
+Install the matching backend JAR on every backend and the matching Velocity JAR on every proxy. Keep the existing database, `storage.yml` and profile directories. Named destinations keep their coordinates, facing direction, access policy and revision. The fix reads existing SQL records and requires no schema migration. Once the instances restart, try `/spawn <name>` from the owning backend and from another backend using a destination with a decimal facing direction. [Spawn routing and local defaults](spawns.md)
+
 ## Existing installations
 
 Each instance determines its own profile from its existing multi-proxy switch. An explicit `true` selects `MULTI`. A false or absent switch preserves the previous single-proxy behaviour with `SINGLE`. Names of servers and regions play no part in this decision. Use `CUSTOM` for manual control. An invalid switch stops the migration so you can correct it before any files are applied.

@@ -45,7 +45,8 @@ public final class ConfigMigrator {
             "4da481a533217850aa850846b2870e0c1c01775770ebc8693ecf7927c5708378",
             "e525fb181e8282bf181ebf9a04e7d038f836e3ce0d9dce36e40d9fe5c37f552f",
             "04105a0db82ceccc5a10ee6d01ff88635111bca1dd602cf71e089e7cd16eead6",
-            "dcd7fc019e6e460881197172fb458d87d4cfc3de48bd60b10f4c2333dda4aadc");
+            "dcd7fc019e6e460881197172fb458d87d4cfc3de48bd60b10f4c2333dda4aadc",
+            "6d0c68ea9d6851acee2bd55f8e4ff1e9e4c534845ef2e28735ce6c1c98eb223d");
 
     private ConfigMigrator() {}
 

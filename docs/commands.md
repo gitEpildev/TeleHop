@@ -62,8 +62,8 @@ When a player has TPA toggled off:
 
 | Command | Description | Permission |
 |---------|-------------|------------|
-| `/home` | Open the homes GUI | `telehop.homes` |
-| `/home <name>` | Quick-teleport to a named home | `telehop.homes` |
+| `/home`, `/homes` | Open the paginated homes menu | `telehop.homes` |
+| `/home <name>`, `/homes <name>` | Choose a saved name using tab completion or teleport to it directly | `telehop.homes` |
 | `/sethome <name>` | Set a named home at your current location | `telehop.sethome` |
 | `/delhome <name>` | Delete a named home | `telehop.delhome` |
 | `/lastlocation` (`/lastloc`, `/backlast`, `/ll`) | Teleport to your last logout location | `telehop.lastlocation` |

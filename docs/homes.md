@@ -1,10 +1,10 @@
 # Homes
 
-TeleHop's homes system lets players save up to 10 named personal teleport locations. Homes persist in MySQL and work cross-server.
+Players can save named personal teleport locations up to their permission allowance. Homes persist in the shared database and work across backends.
 
 ## GUI
 
-Running `/home` opens a large chest GUI (5 rows by default, configurable via `gui-rows`). Home beds are spread across two rows for up to 10 homes.
+Use `/home` or `/homes` to open the menu. Each page holds ten slots. A ten-home allowance gives one page with Exit. A twenty-home allowance gives two pages, and an unlimited allowance lets the player open further pages. A gold arrow advances, and the red barrier goes back or exits. The title shows the page number. If a rank loses slots, homes beyond its new allowance stay saved and accessible by name.
 
 | Slot State | Default Material | Description |
 |------------|------------------|-------------|
@@ -56,8 +56,8 @@ Empty bed slots on blocked servers show "Cannot set homes on this server" in red
 
 | Command | Description |
 |---------|-------------|
-| `/home` | Opens the homes GUI |
-| `/home <name>` | Quick-teleport to a named home |
+| `/home`, `/homes` | Open the homes menu |
+| `/home <name>`, `/homes <name>` | Suggest saved names and teleport directly to the selected home |
 | `/sethome <name>` | Sets a named home at your current location |
 | `/delhome <name>` | Deletes a named home |
 | `/forcedelhome <player>` | Admin: lists a player's homes with clickable delete buttons |
@@ -79,6 +79,8 @@ Empty bed slots on blocked servers show "Cannot set homes on this server" in red
 | `telehop.homes.8` | - | Access 8 homes |
 | `telehop.homes.9` | - | Access 9 homes |
 | `telehop.homes.10` | - | Access 10 homes |
+| `telehop.homes.<number>` | - | Grant any positive whole-number allowance. |
+| `telehop.homes.unlimited` | - | Allow unlimited homes, subject to the configured creation cap. |
 | `telehop.admin.homes.delete` | Granted by `telehop.admin` | Use `/forcedelhome` |
 
 The highest matching `telehop.homes.<N>` permission determines how many homes a player can create. Use LuckPerms to assign higher counts to ranks.
@@ -89,7 +91,7 @@ The active `config/<profile>/home.yml` accepts the following settings.
 
 ```yaml
 homes:
-  max-slots: 10
+  creation-cap: 0  # Zero uses permission allowances. A positive value caps every rank.
   confirm-set: true
   gui-title: "<gradient:red:gold>Your Homes</gradient>"
   gui-rows: 5

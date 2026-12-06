@@ -407,14 +407,22 @@ def run(args):
         marker = "\ndestinations:\n"
         assert marker in original
         edited = original.replace(marker, marker + f"  {chosen}: {{world: world, x: 21.5, y: 96, z: -11.5, "
-                                  "yaw: 33, pitch: -12, access: public}\n", 1)
+                                  "yaw: 124.348755, pitch: -12.599991, access: public}\n", 1)
         settings.write_text(edited)
         client.command("/telehop reload", r"(?i)reloaded")
         client.command("/spawn " + chosen, "Arrived at " + chosen)
-        rows = mysql("SELECT server,world,x,y,z,yaw,pitch,restricted FROM named_spawns WHERE id='" + chosen + "'")
-        assert rows == ["survival\tworld\t21.5\t96\t-11.5\t33\t-12\t0"], rows
+        rows = mysql("SELECT server,world,x,y,z,restricted FROM named_spawns WHERE id='" + chosen + "'")
+        assert rows == ["survival\tworld\t21.5\t96\t-11.5\t0"], rows
+        angles = mysql("SELECT yaw + 0e0,pitch + 0e0 FROM named_spawns WHERE id='" + chosen + "'")
+        assert len(angles) == 1
+        yaw, pitch = map(float, angles[0].split())
+        assert abs(yaw - 124.348755) < 0.000001 and abs(pitch + 12.599991) < 0.000001
         assert mysql("SELECT target_spawn FROM spawn_routes WHERE server='survival' AND source_world='training'") == ["gardens"]
-        settings.write_text(edited.replace("pitch: -12, access: public", "pitch: invalid, access: public", 1))
+        revision_query = "SELECT revision FROM named_spawns WHERE id='" + chosen + "'"
+        revision = mysql(revision_query)
+        client.command("/telehop reload", r"(?i)reloaded")
+        assert len(revision) == 1 and mysql(revision_query) == revision
+        settings.write_text(edited.replace("pitch: -12.599991, access: public", "pitch: invalid, access: public", 1))
         client.command("/telehop reload", r"Could not reload")
         client.command("/spawn " + chosen, "Arrived at " + chosen)
         settings.write_text(original)
