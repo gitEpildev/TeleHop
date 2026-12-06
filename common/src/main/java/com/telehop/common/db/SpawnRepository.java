@@ -10,13 +10,16 @@ import java.util.*;
 
 /** Publishes immutable backend locations with an optimistic revision check. */
 public final class SpawnRepository {
+    // MariaDB shortens FLOATs in text results. Widen them in SQL so Java can recover the stored float exactly.
+    private static final String SELECT_ENTRIES = "SELECT id, server, world, x, y, z, yaw + 0e0 AS yaw, "
+            + "pitch + 0e0 AS pitch, restricted, revision FROM named_spawns";
     private final DataSource source;
 
     public SpawnRepository(DataSource source) { this.source = source; }
 
     public Optional<SpawnEntry> find(String id) {
         try (var conn = source.getConnection();
-             var query = conn.prepareStatement("SELECT * FROM named_spawns WHERE id = ?")) {
+             var query = conn.prepareStatement(SELECT_ENTRIES + " WHERE id = ?")) {
             query.setString(1, id);
             try (var rows = query.executeQuery()) {
                 return rows.next() ? Optional.of(entry(rows)) : Optional.empty();
@@ -26,7 +29,7 @@ public final class SpawnRepository {
 
     public List<SpawnEntry> list() {
         try (var conn = source.getConnection();
-             var query = conn.prepareStatement("SELECT * FROM named_spawns ORDER BY id");
+             var query = conn.prepareStatement(SELECT_ENTRIES + " ORDER BY id");
              var rows = query.executeQuery()) {
             var result = new ArrayList<SpawnEntry>();
             while (rows.next()) result.add(entry(rows));
@@ -69,7 +72,7 @@ public final class SpawnRepository {
                     lock.executeUpdate();
                 }
                 Map<String, SpawnEntry> old = new HashMap<>();
-                try (var query = connection.prepareStatement("SELECT * FROM named_spawns WHERE server=? FOR UPDATE")) {
+                try (var query = connection.prepareStatement(SELECT_ENTRIES + " WHERE server=? FOR UPDATE")) {
                     query.setString(1, server);
                     try (var rows = query.executeQuery()) {
                         while (rows.next()) {

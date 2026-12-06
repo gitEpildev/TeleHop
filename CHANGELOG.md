@@ -5,6 +5,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## [4.1.2] - 2026-12-06
+
+### Fixed
+
+- Named spawns with decimal yaw or pitch could report that the destination was unavailable, even on the backend that owned the spawn. TeleHop now reads the full stored angles from MariaDB, so local and cross-server travel use the saved facing direction. Reloading an unchanged spawn preserves its revision.
+- A saved coordinate or facing angle of `-0.0` now matches `0.0` when MySQL or MariaDB returns the location. Changing the stored position or facing direction still creates a new revision.
+- The pull request coverage report now counts named-spawn tests on real MySQL and MariaDB databases. Previously, those tests ran separately and the report showed zero coverage for the spawn repository.
+
+### Upgrade
+
+- Install the matching backend and Velocity files. Existing spawn records and configuration files work as they are. There is no need to recreate destinations or change their angles.
+- The bundled setup guide now explains how to send `/spawn` to a backend's saved default and `/hub` to the global hub. Automatic migration refreshes the stock guide and preserves an administrator's edited copy.
+- The homes reference now documents ten slots per page, numbered and unlimited permission grants, and the optional creation cap.
+
 ## [4.1.1] - 2026-12-01
 
 ### Fixed

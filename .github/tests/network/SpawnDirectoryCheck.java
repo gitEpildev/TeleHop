@@ -18,7 +18,7 @@ class SpawnDirectoryCheck {
             db.initSchema();
             var dir = new SpawnDirectory(db, new SpawnRepository(db.dataSource()));
             String id = "garden-" + UUID.randomUUID().toString().substring(0, 8);
-            var point = new SpawnPoint("custom:garden", 12.5, 70, -9.75, 28, -14, true);
+            var point = new SpawnPoint("custom:garden", 12.5, 70, -9.75, 124.348755f, -12.599991f, true);
             var points = Map.of(id, point);
             var routes = Map.of("training", new SpawnRoute("example", id));
             var first = dir.configure(new BackendSpawns("probe-a", point, true, false, points, routes), null).handle((v, e) -> e == null);
@@ -26,9 +26,10 @@ class SpawnDirectoryCheck {
             if (first.join() == second.join()) throw new AssertionError("Exactly one backend must win");
             var owner = dir.find(id).join().orElseThrow();
             if (!owner.point().equals(point)) throw new AssertionError("Lost raw location fields");
+            if (!dir.list().join().contains(owner)) throw new AssertionError("Listed spawn differs from the saved location");
             dir.configure(new BackendSpawns(owner.server(), point, true, false, points, routes), null).join();
             if (!owner.equals(dir.find(id).join().orElseThrow())) throw new AssertionError("Unmodified revision changed");
-            var next = new SpawnPoint("custom:arena", 12.5, 70, -9.75, 28, -14, false);
+            var next = new SpawnPoint("custom:arena", -0.0, 70, -9.75, 28, -0.0f, false);
             dir.configure(new BackendSpawns(owner.server(), point, false, true, Map.of(id, next), Map.of()), owner).join();
             try {
                 dir.configure(new BackendSpawns(owner.server(), point, false, true, Map.of(), Map.of()), owner).join();

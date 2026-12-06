@@ -4,6 +4,7 @@ import hashlib
 import os
 from pathlib import Path
 import shutil
+import subprocess
 
 import yaml
 
@@ -109,6 +110,10 @@ def upgrade(root, bundle, version):
             assert guide.read_bytes() == stock
             print("Verified stock guide refresh and administrator notes on an existing V4 installation.", flush=True)
         print(f"Verified {platform} {PREVIOUS} to {version}, backup integrity, preserved data and repeat startup.", flush=True)
+
+    # The upgrade matrix exercises both database engines against the distribution's JDBC driver.
+    subprocess.run(["java", "-cp", bundle / filename("velocity", version),
+                    Path(__file__).with_name("network") / "SpawnDirectoryCheck.java"], check=True)
 
 
 if __name__ == "__main__":

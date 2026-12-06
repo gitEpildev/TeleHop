@@ -12,8 +12,8 @@ from run import PLUGINS, Process, assert_entity_values, download, mysql, paper, 
 
 # Names and coordinates deliberately differ from the regional and global defaults.
 BACKENDS = {
-    "hub":      ("harbour", (21.5, 260, -11.5, 33, -12), (24.5, 260, -12.5, 90, 10)),
-    "survival": ("orchard", (25.5, 260, -10.5, 63, -25), (22.5, 260, -13.5, 15, 18)),
+    "hub":      ("harbour", (21.5, 260, -11.5, 33, -0.0), (24.5, 260, -12.5, 90, 10)),
+    "survival": ("orchard", (25.5, 260, -10.5, 124.348755, -12.599991), (22.5, 260, -13.5, 15, 18)),
 }
 OBSERVER_POS = [19.5, 260, -9.5]
 TIMEOUT_MS = 3500

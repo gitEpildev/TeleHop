@@ -134,7 +134,7 @@ Leave `random-respawn.world` empty to search the world where the player died. En
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `homes.max-slots` | int | `10` | Maximum home slots (1-10) |
+| `homes.creation-cap` | int | `0` | Zero uses permission allowances alone. A positive cap limits new homes for every rank, including unlimited players. Saved homes remain accessible by name. |
 | `homes.confirm-set` | boolean | `true` | Retained for compatibility. The homes menu saves an empty slot when clicked and confirms deletion separately. |
 | `homes.gui-title` | string | `"<gradient:red:gold>Your Homes</gradient>"` | Homes GUI title (MiniMessage) |
 | `homes.gui-rows` | int | `5` | Inventory rows (1-6). Ten beds require at least two rows. When space permits, a blank row separates the two groups of beds. |

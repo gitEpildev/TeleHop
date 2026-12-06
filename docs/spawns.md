@@ -13,8 +13,8 @@ destinations:
     x: 12.5
     y: 70
     z: -4.5
-    yaw: 90
-    pitch: 0
+    yaw: 124.348755
+    pitch: -12.599991
     access: public
   workshop:
     world: creative
@@ -50,7 +50,18 @@ routing:
 
 TeleHop checks the exact namespaced world key, then the world name, then the backend default. If none matches, it uses the existing regional or network hub. A route with only a server name selects that server's saved default directly. World names are local to their owning backend. A missing named destination or unloaded destination world returns an error. A local trip uses the world operations selected for that backend. A remote trip uses the player's current Velocity connection and checks the destination again after arrival. For multiple proxies sharing these backends, see the [multi-proxy setup guide](multi-proxy.md).
 
-Reload after editing routes.
+### Keep a backend's own default and a separate network hub
+
+For example, to make `/spawn` stay on a backend registered as `survival`, stand at the desired location there and run `/telehop spawn setdefault`. This saves the world, position and facing direction. The following route selects that point for bare `/spawn` in the backend's active `spawns.yml`.
+
+```yaml
+routing:
+  enabled: true
+  default: {server: survival}
+  worlds: {}
+```
+
+Use the backend's own `server-name` in place of `survival`. Run `/telehop reload config` on each backend whose files you edited. A reload applies to that instance. Players can now use `/spawn` from any world on this backend to reach its saved default. Add a `worlds` entry where a world needs its own route. With routing disabled, a single-proxy backend uses the global hub and a multi-proxy backend uses its regional hub when configured. The optional `/hub` always selects the global hub.
 
 ## Enable the hub command
 
@@ -88,6 +99,8 @@ For proxy networks, install the backend and Velocity JARs from the same TeleHop 
 | `spawn_routes` | Owning backend, source world, target backend and optional target name. An empty source world identifies the backend default route. |
 
 YAML is the source of configuration. At startup and reload, TeleHop validates it and replaces the owning backend's SQL snapshot in one transaction. A name already owned elsewhere rejects the whole change. An unchanged location retains its revision. A failed reload keeps the last accepted settings. Apply the correction in YAML and reload. Back up MySQL and every backend's TeleHop directory together.
+
+Keep decimal yaw and pitch values as saved. From 4.1.2, TeleHop reads their full stored precision when checking a named destination and treats `-0.0` and `0.0` as the same position or direction. Existing destinations work after upgrading, including those previously reported as unavailable because of a rounded angle. [Diagnose an unavailable destination](troubleshooting.md)
 
 ## Member, moderator and administrator examples
 

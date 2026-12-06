@@ -81,7 +81,7 @@ Each node defaults to false and is granted through `telehop.admin`. You can also
 
 ## Additional home slots
 
-These nodes default to false. TeleHop uses the highest granted slot count up to `homes.max-slots`. Members receive `telehop.homes.1` by default.
+Members receive `telehop.homes.1` by default. Grant a larger allowance through LuckPerms. Each page holds ten slots. A positive `homes.creation-cap` in the active profile's `home.yml` caps new homes for every rank.
 
 | Permission | Purpose |
 |---|---|
@@ -94,6 +94,8 @@ These nodes default to false. TeleHop uses the highest granted slot count up to 
 | `telehop.homes.8` | Allow up to 8 homes. |
 | `telehop.homes.9` | Allow up to 9 homes. |
 | `telehop.homes.10` | Allow up to 10 homes. |
+| `telehop.homes.<number>` | Allow any positive whole-number count, such as 20 or 50. The highest grant applies. |
+| `telehop.homes.unlimited` | Allow unlimited homes, subject to the configured creation cap. |
 
 ## Permissions generated from your configuration
 

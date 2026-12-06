@@ -30,6 +30,8 @@ The versioned world adapters serve every supported backend. When the server expo
 
 ## Running the checks
 
+After a clean Maven build, run `python3 scripts/test-spawn-coverage.py` with Docker running. It checks named-spawn ownership, location precision and revisions against disposable MySQL and MariaDB databases, then adds their execution data to the unit-test report. GitHub uses the combined report for the coverage comment. The server and player suites report their results separately.
+
 Use Java 21 for Maven and configure a Java 25 Maven toolchain for the newer Paper adapter. Run `mvn clean verify`, `npm ci --prefix .github/release`, `python3 -m unittest discover -s .github/release` and `bash .github/tests/bundle.sh`. Run the runtime matrix against disposable MySQL and Redis instances. The two distribution JARs and a test-only command probe are built separately. See [publishing and local checks](docs/releases/publishing.md) and [spawn setup](docs/spawns.md).
 
 The network acceptance fixture lives in `.github/tests/network/`. From the repository root, install its pinned client with `npm ci --prefix .github/tests/network --ignore-scripts`. Use a disposable schema and a completed Paper 1.21.11 smoke directory. The runtime workflow shows the individual Velocity 3 and 4 commands and the mixed-network check. The latter runs both proxy generations at once, tests players on shared backends and exercises partial upgrades using the published 2.3.0 plugins.

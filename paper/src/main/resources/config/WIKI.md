@@ -50,6 +50,10 @@ To add `/spawn <name>`, go to the destination in the loaded world and run `/tele
 
 You can also edit the `destinations` mapping in `spawns.yml` and run `/telehop reload config`. Each entry belongs to the backend that hosts that world. Multiple Multiverse worlds on the same backend share the backend identity. Bare `/spawn` keeps its existing hub or route unless you change `routing` on the source backend.
 
+To keep bare `/spawn` on the current backend, stand at its default spawn and run `/telehop spawn setdefault`. Then enable `routing.enabled` and set `routing.default.server` to this backend's own `server-name` in the active `spawns.yml`. Run `/telehop reload config` on each backend you edited. A world-specific route takes priority. With routing off, bare `/spawn` follows the regional hub when configured in multi-proxy mode, or the global hub otherwise.
+
+Named destinations accept decimal yaw and pitch. Keep the values saved by the game. If a named trip fails, run `/telehop spawn list` to identify its owning backend, check that the configured world is loaded there, then run `/telehop diagnostics` to check its database connection.
+
 To enable `/hub`, set both `features.hub` and `features.spawn` to `true` in the active `features.yml`, set `hub-server` in `general.yml`, then restart. Players need `telehop.hub`. To change the command name, also enable `commands.custom-names.enabled` in the root and edit [commands/hub.yml](../commands/hub.yml).
 
 ### Let a lobby plugin handle deaths

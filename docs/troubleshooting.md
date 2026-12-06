@@ -12,6 +12,13 @@ For bare `/spawn`, check the current world's override and the backend default in
 
 For `/spawn <name>`, use `/telehop spawn list` to check the owner and access policy. Confirm that the named world is loaded there and that the player has the required permissions in both contexts. For a rejected reload, correct the error in the backend log and reload again. [Spawn routes and permissions](spawns.md)
 
+### Diagnosing an unavailable named spawn
+
+1. Run `/telehop spawn list` and note the destination's owning backend. Run `/telehop diagnostics` there to check its server ID and database circuit breaker.
+2. On the owner, run `/telehop config validate`. With Multiverse, use `/mv list` to confirm the exact world in the active `spawns.yml` is loaded. Apply edits with `/telehop reload` on each backend whose files changed.
+3. Try `/spawn <name>` on the owning backend, then through the proxy from another backend. A failure on the owner already narrows the investigation to the stored destination, world or permissions.
+4. The published 4.1.1 build can reject a valid named spawn with decimal facing angles on MariaDB. To check that case, define a temporary second name with the same world, coordinates and access, but whole-number yaw and pitch. If only the second name works, record both angle pairs and the backend version when reporting the issue. Version 4.1.2 reads the full stored angles and accepts the original destination.
+
 ## Local spawns work but remote travel fails
 
 Check that the Bukkit backend and Velocity proxy JARs are from the same TeleHop release. Each backend needs a unique `server-name`, matching the name registered on every proxy. Check `servers.backends` on each proxy and the shared database connection. For cross-proxy player lookups, also check `proxy.id`, Redis connectivity and the channel prefix. [Multi-proxy setup and partial upgrades](multi-proxy.md)
