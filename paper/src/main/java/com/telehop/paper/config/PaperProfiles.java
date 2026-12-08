@@ -65,7 +65,7 @@ public final class PaperProfiles {
                         || !yaml(profile.resolve("features.yml")).contains("features.hub-respawn")
                         || !yaml(profile.resolve("features.yml")).contains("features.hub-spawn")
                         || !yaml(profile.resolve("features.yml")).contains("features.void-rescue")
-                        || !yaml(profile.resolve("respawn.yml")).contains("void-rescue.worlds")
+                        || missingVoidSettings(yaml(profile.resolve("respawn.yml")))
                         || missingRtpMenuDefaults(yaml(profile.resolve("rtp.yml")))
                         || CommandNames.incomplete(data)
                         || LanguageFiles.incomplete(plugin, data)
@@ -211,12 +211,16 @@ public final class PaperProfiles {
         }
         Path respawnFile = active.resolve("respawn.yml");
         var respawn = yaml(respawnFile);
-        if (!respawn.contains("void-rescue") || (respawn.isConfigurationSection("void-rescue")
-                && !respawn.contains("void-rescue.worlds"))) {
+        if (missingVoidSettings(respawn) && (!respawn.contains("void-rescue") || respawn.isConfigurationSection("void-rescue"))) {
             boolean newSection = !respawn.contains("void-rescue");
             var defaults = new YamlConfiguration();
             defaults.loadFromString(resource(plugin, template(config.mode(), "respawn.yml")));
-            respawn.set("void-rescue.worlds", defaults.getStringList("void-rescue.worlds"));
+            for (String key : List.of("void-rescue.worlds", "void-rescue.include-spectators")) {
+                if (!respawn.contains(key)) {
+                    respawn.set(key, defaults.get(key));
+                    respawn.setComments(key, defaults.getComments(key));
+                }
+            }
             if (newSection) respawn.setComments("void-rescue", defaults.getComments("void-rescue"));
             respawn.save(respawnFile.toFile());
         }
@@ -242,6 +246,10 @@ public final class PaperProfiles {
         yaml.set("mode", mode.name());
         yaml.set("commands.custom-names.enabled", customNames);
         yaml.save(selector.toFile());
+    }
+
+    private static boolean missingVoidSettings(YamlConfiguration yaml) {
+        return !yaml.contains("void-rescue.worlds") || !yaml.contains("void-rescue.include-spectators");
     }
 
     private static boolean missingRtpMenuDefaults(YamlConfiguration yaml) {

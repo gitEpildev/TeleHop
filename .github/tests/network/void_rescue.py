@@ -1,4 +1,6 @@
 """Exercise the release JARs using a real client, actual void damage and separate LuckPerms grants."""
+import time
+
 import yaml
 
 
@@ -58,6 +60,13 @@ def check(root, client, guest, hub, survival, position):
     gamemode(hub, "survival")
     fall(hub)
     position(hub, "Pos", point)
+    # A free-flying spectator below the build floor must return without taking damage.
+    gamemode(hub, "spectator")
+    fall(hub)
+    position(hub, "Pos", point)
+    hub.command("execute if entity @a[name=ReviewMember,gamemode=spectator] run say SPECTATOR_RETAINED",
+                r"\[Server\] SPECTATOR_RETAINED")
+    gamemode(hub, "survival")
 
     hub.command("minecraft:tp ReviewMember 17.5 210 23.5", "Teleported")
     switch(survival, "survival")
@@ -70,7 +79,32 @@ def check(root, client, guest, hub, survival, position):
     hub.wait(player + " joined the game", hub_mark)
     position(hub, "Pos", point)
 
+    # Survival saved the traveller below its floor. A return trip must finish at the guest.
+    mark = survival.mark()
+    guest.send("/server survival")
+    survival.wait("ReviewGuest joined the game", mark)
+    survival.command("minecraft:fill 16 209 22 18 209 24 minecraft:stone", r"(?i)filled|blocks")
+    survival.command("minecraft:tp ReviewGuest 17.5 210 23.5", "Teleported")
+    for _ in range(2):
+        mark = survival.mark()
+        client.send("/tp ReviewGuest")
+        survival.wait(player + " joined the game", mark)
+        position(survival, "Pos", target)
+        # Recheck after the five-second rescue window to catch a second, late transfer.
+        time.sleep(6)
+        position(survival, "Pos", target)
+        mark = hub.mark()
+        fall(survival)
+        hub.wait(player + " joined the game", mark)
+        position(hub, "Pos", point)
+    # A manual return to the old void position has no pending safe destination.
+    mark = hub.mark()
+    switch(survival, "survival")
+    hub.wait(player + " joined the game", mark)
+    position(hub, "Pos", point)
+
     # Make the saved hub spawn unavailable without touching files behind the storage service.
+    options(root, hub, "hub", "respawn.yml", "void-rescue", **{"include-spectators": False})
     gamemode(hub, "spectator")
     hub.command("minecraft:tp ReviewMember 14.5 -75 23.5", "Teleported")
     client.command("/telehop spawn setdefault", "Saved the default spawn")

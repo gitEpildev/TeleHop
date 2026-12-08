@@ -39,6 +39,8 @@ Grant these on the backend where the player falls. Both default to false, includ
 
 Hub join placement uses a backend feature switch for ordinary arrivals. Staff who set the saved destination use the existing `telehop.admin.spawn.set`. The RTP picker uses `telehop.rtp` and its optional destination permissions. Changing a displayed label keeps the permission for the configured ID. [World and feature setup](spawns.md#rescue-players-from-the-void) · [RTP setup](rtp.md)
 
+The backend checks the rescue grant in the world where the fall happens. In the active profile’s `respawn.yml`, setting `void-rescue.include-spectators: false` excludes spectators even if they hold both grants. Vanished players in other eligible game modes use the same permissions.
+
 ## Operator permissions
 
 Granted to server operators by default. Grant individual nodes to delegate only the actions a group needs.

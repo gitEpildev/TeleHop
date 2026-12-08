@@ -33,6 +33,7 @@ public final class ConfigMigrator {
     private static final String GUIDE = "config/WIKI.md";
     // Historical distribution bytes identify our guide even on installations with no ownership metadata.
     private static final Set<String> PREVIOUS_GUIDES = Set.of(
+            "44ef82b1aa4b01ce3d052dce12e7630f2e6d0b230aeedd4cf330611229e8ccec",
             "f4bf2117c5f516f15552988610daca3bcaf7d0ea297a704e4d2f2cc8fb24b640",
             "58274ed5c8eaf78ba0536aefdcfb46816f58537190073c642220b47b45c43c3f",
             "12d3ed38f21e385506a5ed41bb065b925b92de865ea344e6145ff570e309e7a8",

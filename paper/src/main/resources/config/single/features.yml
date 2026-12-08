@@ -27,7 +27,7 @@ features:
   # Place ordinary arrivals on the configured hub at its saved default before travel commands run.
   hub-spawn: false
 
-  # Rescue permitted players when they take void damage in a listed world.
+  # Rescue permitted players when they fall below a listed world or take void damage there.
   void-rescue: false
 
   # /rtp - random teleport with region/dimension picker

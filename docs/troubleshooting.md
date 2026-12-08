@@ -42,7 +42,7 @@ Check whether another plugin teleports the player after the destination backend'
 
 ## A player takes void damage without being rescued
 
-On the source backend, check the active profile, `features.void-rescue`, the exact loaded world name in `void-rescue.worlds` and the player's effective `telehop.void.rescue` grant in that world. On the destination, check `hub-server`, the world in `storage.yml` and reachability through the player's proxy. Rescue starts on actual void damage. Ordinary falling damage uses the server's usual behaviour. Check both rescue permissions when diagnosing inventory loss on a void death. [Void rescue setup](spawns.md#rescue-players-from-the-void)
+On the source backend, check the active profile, `features.void-rescue`, the exact loaded world name in `void-rescue.worlds` and the player's effective `telehop.void.rescue` grant in that world. On the destination, check `hub-server`, the world in `storage.yml` and reachability through the player's proxy. Rescue also checks the player’s position below the world when damage is cancelled. Check the spectator setting and any other plugin that teleports players out of the void. Ordinary falling damage uses the server's usual behaviour. Check both rescue permissions when diagnosing inventory loss on a void death. [Void rescue setup](spawns.md#rescue-players-from-the-void)
 
 ## A player cannot set or use a warp
 

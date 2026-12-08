@@ -13,11 +13,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - The RTP region picker now centres the regions each player can see in YAML order. Small groups have space between icons, and larger lists share balanced rows or pages. The spacing is configurable in `rtp.yml`.
 - The RTP picker uses a dark to light green `Overworld` label on a grass block, a fire-red to orange `Nether` label on `NETHERRACK`, and a purple to dark blue `The End` label on End stone. Upgrades fill missing display settings and preserve custom names, materials and lore.
 - The new `features.hub-spawn` switch places ordinary hub arrivals at the saved default before TeleHop completes an explicit trip. Hub respawn after death retains its separate switch.
-- Administrators can enable `features.void-rescue` and list the source worlds in `void-rescue.worlds`. On the first void damage, players with `telehop.void.rescue` are sent to the configured hub's saved default in `storage.yml`.
+- Administrators can enable `features.void-rescue` and list the source worlds in `void-rescue.worlds`. When they fall below the world or take void damage, players with `telehop.void.rescue` are sent to the configured hub's saved default in `storage.yml`.
+- Position checks also rescue players whose damage is cancelled. Set `void-rescue.include-spectators: false` to exclude spectators.
 - Players who also have `telehop.void.override` keep their inventory, armour and off-hand items if they die from void damage in a listed world. Experience follows the server's normal death rules. Both permissions and the feature are off by default.
 
 ### Fixed
 
+- On a network backend, returning to a player's saved below-world position gives an incoming teleport time to place them. A traveller who reaches the target stays there. If they are still below the world when the five-second arrival window ends, void rescue takes over.
+- Void rescue now ignores damage delivered to a player after they leave a backend. A late event from an earlier visit could otherwise prevent a later fall from being rescued.
 - Release preparation now uses the preceding release tag when a branch has the same name. Generated notes use the correct commit range.
 
 ### Upgrade

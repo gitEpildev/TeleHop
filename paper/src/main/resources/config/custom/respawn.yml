@@ -38,3 +38,5 @@ random-respawn:
 # world keys where players with telehop.void.rescue should return to the configured hub.
 void-rescue:
   worlds: []
+  # Rescue spectators with permission too. Set false for worlds used by free-flying observers.
+  include-spectators: true

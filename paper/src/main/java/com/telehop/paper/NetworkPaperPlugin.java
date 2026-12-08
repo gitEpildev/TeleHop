@@ -31,6 +31,7 @@ public class NetworkPaperPlugin extends JavaPlugin {
         platform = BackendPlatform.detect(this);
         PlatformText.initialise(this);
         services = Bootstrap.init(this);
+        if (services != null) getServer().getOnlinePlayers().forEach(services.voidRescue()::join);
     }
 
     @Override

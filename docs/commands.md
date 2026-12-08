@@ -13,7 +13,7 @@ For every default root, alias, staff action and confirmation command, see the [c
 | `/telehop spawn set <name> <public\|restricted>`, `/telehop spawn setdefault` | Save your location | `telehop.admin.spawn.set` |
 | `/telehop spawn delete <name> [revision]` | Request or confirm deletion | `telehop.admin.spawn.delete` |
 
-On the configured hub, `/telehop spawn setdefault` also sets the landing point for automatic join placement and void rescue. Both are event-driven and have independent feature switches. [Hub and void setup](spawns.md#rescue-players-from-the-void)
+On the configured hub, `/telehop spawn setdefault` also sets the landing point for automatic join placement and void rescue. Both work automatically and have independent switches. An eligible void rescue can start when the player drops below the world’s minimum height, even if damage is cancelled. [Hub and void setup](spawns.md#rescue-players-from-the-void)
 
 ## Admin Warps
 

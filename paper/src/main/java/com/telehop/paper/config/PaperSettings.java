@@ -60,6 +60,7 @@ public record PaperSettings(
         boolean respawnRespectAnchor,
         List<String> respawnExcludedWorlds,
         Set<String> voidRescueWorlds,
+        boolean voidRescueIncludeSpectators,
         boolean multiProxyEnabled,
         Map<String, RegionConfig> regions,
         boolean networkMessagingEnabled
@@ -173,6 +174,7 @@ public record PaperSettings(
                 Collections.unmodifiableList(new ArrayList<>(
                         respawnFile.getStringList("random-respawn.excluded-worlds"))),
                 voidWorlds(respawnFile),
+                includeVoidSpectators(respawnFile),
                 multiProxy,
                 Collections.unmodifiableMap(regionMap),
                 messaging.getBoolean("messaging.network-enabled", true)
@@ -246,9 +248,18 @@ public record PaperSettings(
                 true,
                 List.of(),
                 voidWorlds(cfg),
+                includeVoidSpectators(cfg),
                 false,
                 Map.of(), true
         );
+    }
+
+    private static boolean includeVoidSpectators(FileConfiguration config) {
+        String key = "void-rescue.include-spectators";
+        if (config.contains(key) && !config.isBoolean(key)) {
+            throw new IllegalArgumentException(key + " must be true or false");
+        }
+        return config.getBoolean(key, true);
     }
 
     static Set<String> voidWorlds(FileConfiguration config) {

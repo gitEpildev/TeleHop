@@ -341,6 +341,7 @@ public final class Bootstrap {
     }
 
     private static void startScheduledTasks(NetworkPaperPlugin plugin, ServiceRegistry reg) {
+        Bukkit.getScheduler().runTaskTimer(plugin, reg.voidRescue()::checkPositions, 1L, 5L);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             reg.spawns().refreshSuggestions();
             reg.rtpManager().expire();

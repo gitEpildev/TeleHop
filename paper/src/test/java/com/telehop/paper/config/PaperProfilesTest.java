@@ -142,6 +142,7 @@ class PaperProfilesTest {
             assertEquals(Boolean.FALSE, upgraded.get("features.void-rescue"));
             var respawnAfter = PaperProfiles.yaml(respawn);
             assertEquals(java.util.List.of(), respawnAfter.get("void-rescue.worlds"));
+            assertEquals(Boolean.TRUE, respawnAfter.get("void-rescue.include-spectators"));
             assertEquals(1750, respawnAfter.getInt("random-respawn.radius"));
             assertFalse(respawnAfter.getBoolean("random-respawn.respect-bed-spawn"));
             assertEquals(java.util.List.of("arena_*"), respawnAfter.getStringList("random-respawn.excluded-worlds"));
@@ -150,7 +151,12 @@ class PaperProfilesTest {
             upgraded.set("features.hub-spawn", true);
             upgraded.set("features.hub-respawn", false);
             upgraded.save(features.toFile());
+            respawnAfter.set("void-rescue.include-spectators", false);
+            respawnAfter.set("void-rescue.worlds", java.util.List.of("custom:hub"));
+            respawnAfter.save(respawn.toFile());
             PaperProfiles.initialise(plugin);
+            assertEquals(Boolean.FALSE, PaperProfiles.yaml(respawn).get("void-rescue.include-spectators"));
+            assertEquals(java.util.List.of("custom:hub"), PaperProfiles.yaml(respawn).getStringList("void-rescue.worlds"));
             assertEquals(Boolean.FALSE, PaperProfiles.yaml(features).get("features.hub-respawn"));
             assertEquals(Boolean.TRUE, PaperProfiles.yaml(features).get("features.hub-spawn"));
         }

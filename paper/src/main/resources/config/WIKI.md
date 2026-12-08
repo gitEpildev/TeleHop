@@ -66,7 +66,7 @@ Stand at a safe landing point on the configured hub and run `/telehop spawn setd
 
 - For ordinary joins on the hub, enable `features.hub-spawn` in the active `features.yml`. Disable any other lobby plugin's join teleport. TeleHop completes explicit player or coordinate travel after applying the join default.
 - For void rescue, set `features.void-rescue: true` on the source backend. In its active `respawn.yml`, set `void-rescue.worlds` to a list such as `[lobby]`. Enter your actual loaded world names or namespaced keys. An empty list selects no worlds.
-- Grant `telehop.void.rescue` to the groups allowed to return to the configured hub on first void damage. Also grant `telehop.void.override` if they should keep their inventory, armour and off hand on a void death in those worlds. Experience follows the ordinary death rules.
+- Grant `telehop.void.rescue` to the groups allowed to return to the configured hub when they fall below the world's minimum height or take void damage. Also grant `telehop.void.override` if they should keep their inventory, armour and off hand on a void death in those worlds. Experience follows the ordinary death rules. Set `void-rescue.include-spectators: false` in the active `respawn.yml` to exclude spectators. In a lobby shared with another plugin, choose one join teleport and one void destination per world.
 
 Both feature switches and both permission grants default to false. Death respawn has its own switch. Run `/telehop config validate` and `/telehop reload config` on each edited backend.
 

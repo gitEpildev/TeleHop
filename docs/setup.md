@@ -54,4 +54,4 @@ Start the database, Redis if required, the proxies and the backends. Check the T
 
 Travellers need the permissions appropriate to each command. For example, grant `telehop.warps.3` to a group that may create three personal warps. Grant `telehop.warps.unlimited` for unlimited slots. [Command reference](commands.md) · [Permissions and LuckPerms](permissions.md)
 
-For optional join placement and void rescue, first set the safe default on the configured hub with `/telehop spawn setdefault`. Choose the source worlds and permissions before enabling rescue. [Hub and void setup](spawns.md#rescue-players-from-the-void)
+For optional join placement and void rescue, first set the safe default on the configured hub with `/telehop spawn setdefault`. Choose the source worlds and permissions before enabling rescue. [Hub and void setup](spawns.md#rescue-players-from-the-void) · [Using lobby, vanish and duel plugins together](compatibility/lobby-plugins.md)

@@ -8,7 +8,7 @@ TeleHop supports **single-proxy and multi-proxy Velocity networks**. Use homes, 
 
 ## ✨ New in 4.2.0
 
-Choose where players can be rescued from the void. On a source backend, enable `features.void-rescue`, list its worlds under `void-rescue.worlds` in the active `respawn.yml` and grant `telehop.void.rescue`. The first void damage sends the player to the configured hub's default in `storage.yml`. Grant `telehop.void.override` as well to retain inventory, armour and off-hand items on a void death in those worlds.
+Choose where players can be rescued from the void. On a source backend, enable `features.void-rescue`, list its worlds under `void-rescue.worlds` in the active `respawn.yml` and grant `telehop.void.rescue`. Falling below the world or taking void damage sends the player to the configured hub's default in `storage.yml`. Grant `telehop.void.override` as well to retain inventory, armour and off-hand items on a void death in those worlds.
 
 Enable `features.hub-spawn` on the hub for ordinary joins. Set the landing point there with `/telehop spawn setdefault`. If a lobby plugin sends players to spawn on join, turn off its join teleport when TeleHop manages arrivals. A cross-server `/tp <player>` can then finish at the target player. Death respawn has its own `features.hub-respawn` switch. Join placement and void rescue both start disabled. [Hub and void setup](https://github.com/gitEpildev/TeleHop/blob/main/docs/spawns.md)
 

@@ -55,7 +55,7 @@ Use `/telehop config validate` to check the candidate and `/telehop reload` or `
 | `features.hub` | boolean | `false` | Register the hub command and its configured aliases on this backend after the backend restarts |
 | `features.spawn` | boolean | `true` | Enable spawn travel, including custom spawn labels. Turning it off also disables the hub respawn override. |
 | `features.hub-spawn` | boolean | `false` | Place players joining the configured hub at its saved default. Explicit TeleHop destinations take precedence. |
-| `features.void-rescue` | boolean | `false` | Rescue players with the rescue permission on first void damage in a listed world. |
+| `features.void-rescue` | boolean | `false` | Rescue players with the rescue permission when they fall below a listed world or take void damage there. |
 | `features.hub-respawn` | boolean | `true` | Use TeleHop’s saved spawn for respawns on a backend whose `server-name` matches `hub-server`. Requires `features.spawn`. Set to `false` to keep the spawn command and let the server or a lobby plugin choose the respawn location. |
 | `features.rtp` | boolean | `true` | Enable/disable `/rtp` |
 | `features.tpa` | boolean | `true` | Enable/disable TPA commands |
@@ -145,6 +145,7 @@ rtp:
 | `random-respawn.respect-bed-spawn` | `true` | Keep a valid bed respawn. |
 | `random-respawn.respect-anchor-spawn` | `true` | Keep a valid respawn anchor. |
 | `random-respawn.excluded-worlds` | `[]` | Skip random respawn for matching death worlds. |
+| `void-rescue.include-spectators` | `true` | Include spectators who have the rescue permission in listed worlds. Set false to let them fly below those worlds. |
 | `void-rescue.worlds` | `[]` | Enable rescue only in these exact worlds when its feature and permission are active. |
 
 Leave `random-respawn.world` empty to search the world where the player died. Enter a loaded world name or namespaced world key to select a fixed destination. A missing configured world leaves the ordinary respawn in place. `random-respawn.excluded-worlds` starts empty and accepts exact names or prefixes ending in `*`. Existing world selections and exclusions carry through an upgrade. A standalone server can use random respawn with its default identity. A connected network hub skips the random search. Its saved spawn override is controlled separately by `features.hub-respawn`. On a standalone server, turn off both respawn switches if another plugin handles all deaths.

@@ -31,7 +31,7 @@ The backend selects its Bukkit or native Paper operations and Minecraft adapter 
 
 Set the hub's default by standing at the landing point on the configured hub and running `/telehop spawn setdefault`. In its active `features.yml`, enable `features.hub-spawn` to place ordinary arrivals there. Explicit TeleHop trips can then land at their requested destination. The existing `features.hub-respawn` switch controls death separately.
 
-To rescue players from the void, enable `features.void-rescue` on the source backend, list the eligible worlds under `void-rescue.worlds` in its active `respawn.yml` and grant `telehop.void.rescue`. The first void damage sends the player to the configured hub's saved default. [Configuration and LuckPerms example](docs/spawns.md#rescue-players-from-the-void)
+To rescue players from the void, enable `features.void-rescue` on the source backend, list the eligible worlds under `void-rescue.worlds` in its active `respawn.yml` and grant `telehop.void.rescue`. Falling below the world or taking void damage sends the player to the configured hub's saved default. [Configuration and LuckPerms example](docs/spawns.md#rescue-players-from-the-void)
 
 ## Commands
 
